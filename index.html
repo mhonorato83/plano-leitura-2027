@@ -1,1041 +1,627 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Plano de Leitura 2027 — Ian & Melissa</title>
-  <meta name="theme-color" content="#1B365D" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#1B365D">
   <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: { sans: ['Inter', 'sans-serif'] },
-          colors: {
-            navy: '#1B365D',
-            slateBlue: '#2C5282',
-            wing: '#0D9488',
-            appBg: '#F8FAFC'
-          }
-        }
-      }
-    };
-  </script>
-  <style>
-    body {
-      font-family: 'Inter', sans-serif;
-      background-color: #F8FAFC;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-    /* Animação suave de marcação */
-    @keyframes popCheck {
-      0% { transform: scale(1); }
-      45% { transform: scale(1.18); }
-      100% { transform: scale(1); }
-    }
-    .animate-pop { animation: popCheck 0.28s ease-out; }
-
-    /* Canvas de confete discreto */
-    #confetti-canvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 60;
-    }
-
-    /* Sombra suave para barra inferior */
-    .bottom-nav-shadow {
-      box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.08);
-    }
-
-    /* Safe area para celulares com gesture bar */
-    .pb-safe { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
-  </style>
-</head>
-<body class="bg-appBg text-slate-800 antialiased">
-
-  <!-- Confete discreto ao concluir o dia -->
-  <canvas id="confetti-canvas"></canvas>
-
-  <!-- Container Mobile-First -->
-  <div class="min-h-screen max-w-md mx-auto bg-appBg shadow-xl relative flex flex-col">
-
-    <!-- Cabeçalho Superior Fixo -->
-    <header class="sticky top-0 z-30 bg-navy text-white px-4 pt-4 pb-3.5 rounded-b-2xl shadow-md">
-      <div class="flex items-center justify-between gap-2">
-        <div>
-          <p class="text-[11px] font-semibold uppercase tracking-wider text-amber-300">Passaporte 2027 • Ian &amp; Melissa</p>
-          <h1 class="text-lg font-extrabold leading-tight">Plano de Leitura 2027</h1>
-        </div>
-        <button id="btn-header-today" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 transition text-xs font-semibold flex items-center gap-1.5">
-          <span>Hoje</span>
-        </button>
-      </div>
-      <!-- Mini barra de progresso geral -->
-      <div class="mt-3">
-        <div class="flex justify-between items-center text-[11px] text-slate-200 mb-1">
-          <span id="header-progress-label">Carregando progresso...</span>
-          <span id="header-progress-pct" class="font-bold text-white">0%</span>
-        </div>
-        <div class="w-full h-2 bg-white/20 rounded-full overflow-hidden">
-          <div id="header-progress-bar" class="h-full bg-gradient-to-r from-amber-300 to-teal-300 rounded-full transition-all duration-500" style="width: 0%;"></div>
-        </div>
-      </div>
-    </header>
-
-    <!-- Conteúdo Principal -->
-    <main class="flex-1 px-4 pt-4 pb-28 space-y-4">
-
-      <!-- ==================== ABA 1: HOJE ==================== -->
-      <section id="tab-hoje" class="space-y-4">
-        <!-- Navegação de Dias -->
-        <div class="flex items-center justify-between bg-white rounded-2xl p-2 shadow-sm border border-slate-100">
-          <button id="btn-prev-day" class="p-3 rounded-xl hover:bg-slate-100 active:scale-95 transition text-navy font-bold flex items-center gap-1 text-xs" aria-label="Dia anterior">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-          </button>
-          <div class="text-center">
-            <div id="today-date-label" class="text-sm font-extrabold text-navy">01/01/2027</div>
-            <div id="today-day-badge" class="text-[11px] font-medium text-slate-500">Dia 1 de 334</div>
-          </div>
-          <button id="btn-next-day" class="p-3 rounded-xl hover:bg-slate-100 active:scale-95 transition text-navy font-bold flex items-center gap-1 text-xs" aria-label="Próximo dia">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-          </button>
-        </div>
-
-        <!-- Card de Status do Dia -->
-        <div id="today-celebration" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl px-4 py-3 flex items-center gap-3">
-          <div class="w-9 h-9 rounded-full bg-emerald-500 text-white flex items-center justify-center text-lg shrink-0">★</div>
-          <div>
-            <p class="text-xs font-extrabold text-emerald-800">Missão do dia concluída!</p>
-            <p class="text-[11px] text-emerald-700">Parabéns, Ian &amp; Melissa! Vocês arrasaram hoje.</p>
-          </div>
-        </div>
-
-        <!-- Card Principal: Leitura Bíblica -->
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-slateBlue uppercase tracking-wide" id="today-bible-part">Histórias Bíblicas de Jesus</span>
-              <h2 class="mt-2 text-base font-extrabold text-navy leading-snug" id="today-bible-title">A História e a Música</h2>
-              <p class="text-xs text-slate-500 mt-1" id="today-bible-page">Página 12</p>
-            </div>
-            <div class="w-10 h-10 rounded-xl bg-navy/10 text-navy flex items-center justify-center shrink-0">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
-            </div>
-          </div>
-
-          <button id="btn-toggle-bible" class="w-full py-3.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition active:scale-[0.98] border-2">
-            <span id="btn-toggle-bible-icon"></span>
-            <span id="btn-toggle-bible-text">Marcar Leitura Bíblica</span>
-          </button>
-        </div>
-
-        <!-- Card Secundário: Saga Wingfeather -->
-        <div id="today-wing-card" class="bg-white rounded-2xl p-4 shadow-sm border border-teal-100 space-y-3">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-teal-50 text-wing uppercase tracking-wide" id="today-wing-book">Saga Wingfeather</span>
-              <h2 class="mt-2 text-base font-extrabold text-teal-900 leading-snug" id="today-wing-title">—</h2>
-              <p class="text-xs text-slate-500 mt-1" id="today-wing-sub">Aventura paralela</p>
-            </div>
-            <div class="w-10 h-10 rounded-xl bg-wing/10 text-wing flex items-center justify-center shrink-0">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
-            </div>
-          </div>
-
-          <button id="btn-toggle-wing" class="w-full py-3.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition active:scale-[0.98] border-2">
-            <span id="btn-toggle-wing-icon"></span>
-            <span id="btn-toggle-wing-text">Marcar Saga Wingfeather</span>
-          </button>
-        </div>
-
-        <!-- Aviso quando não há Wingfeather (01/01 a 24/01) -->
-        <div id="today-wing-empty" class="hidden bg-slate-50 border border-dashed border-slate-300 rounded-2xl p-4 text-center">
-          <p class="text-xs font-semibold text-slate-600">A Saga Wingfeather começa em 25/01/2027</p>
-          <p class="text-[11px] text-slate-400 mt-0.5">Aproveite as histórias bíblicas de janeiro!</p>
-        </div>
-
-        <!-- Card de Anotações / Descobertas do Dia -->
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-2">
-          <label for="today-note" class="flex items-center justify-between text-xs font-bold text-navy">
-            <span>Anotações / Descobertas do Dia</span>
-            <span id="note-saved-indicator" class="text-[10px] font-medium text-emerald-600 opacity-0 transition">Salvo</span>
-          </label>
-          <textarea id="today-note" rows="3" placeholder="Escreva um versículo favorito, frase marcante ou lição de hoje..." class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slateBlue/30 focus:border-slateBlue resize-none"></textarea>
-        </div>
-      </section>
-
-      <!-- ==================== ABA 2: PLANO ==================== -->
-      <section id="tab-plano" class="hidden space-y-3">
-        <!-- Barra de Busca -->
-        <div class="relative">
-          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/></svg>
-          <input id="plan-search" type="search" placeholder="Buscar leitura, livro ou data..." class="w-full pl-10 pr-4 py-2.5 bg-white rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy shadow-sm" />
-        </div>
-
-        <!-- Chips de Filtro de Mês -->
-        <div id="month-chips" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
-
-        <!-- Filtro de Status -->
-        <div class="flex bg-slate-200/70 p-1 rounded-xl gap-1">
-          <button data-status="all" class="status-filter-btn flex-1 py-1.5 rounded-lg text-xs font-bold transition bg-white text-navy shadow-sm">Todos</button>
-          <button data-status="pending" class="status-filter-btn flex-1 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600">Pendentes</button>
-          <button data-status="done" class="status-filter-btn flex-1 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600">Concluídos</button>
-        </div>
-
-        <!-- Resumo da listagem -->
-        <div class="flex items-center justify-between text-[11px] text-slate-500 px-1">
-          <span id="plan-count-label">Exibindo 0 dias</span>
-          <span class="font-medium text-navy">Toque nos quadradinhos para marcar</span>
-        </div>
-
-        <!-- Lista de Cards dos Dias -->
-        <div id="plan-list" class="space-y-2.5"></div>
-      </section>
-
-      <!-- ==================== ABA 3: PROGRESSO ==================== -->
-      <section id="tab-progresso" class="hidden space-y-4">
-        <!-- KPIs Principais -->
-        <div class="grid grid-cols-2 gap-3">
-          <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-100">
-            <p class="text-[11px] font-semibold text-slate-500 uppercase">Total de Leituras</p>
-            <p class="text-2xl font-extrabold text-navy mt-0.5">644</p>
-            <p class="text-[11px] text-slate-400">334 Bíblia + 310 Wing.</p>
-          </div>
-          <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-100">
-            <p class="text-[11px] font-semibold text-slate-500 uppercase">% Geral Unificado</p>
-            <p id="kpi-pct" class="text-2xl font-extrabold text-wing mt-0.5">0%</p>
-            <p id="kpi-done-sub" class="text-[11px] text-slate-400">0 concluídas</p>
-          </div>
-          <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-100">
-            <p class="text-[11px] font-semibold text-slate-500 uppercase">Concluídas</p>
-            <p id="kpi-done" class="text-2xl font-extrabold text-emerald-600 mt-0.5">0</p>
-            <p class="text-[11px] text-slate-400">passos dados</p>
-          </div>
-          <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-100">
-            <p class="text-[11px] font-semibold text-slate-500 uppercase">Pendentes</p>
-            <p id="kpi-pending" class="text-2xl font-extrabold text-amber-600 mt-0.5">644</p>
-            <p class="text-[11px] text-slate-400">para concluir</p>
-          </div>
-        </div>
-
-        <!-- Comparativo Bíblia vs Wingfeather -->
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3">
-          <h2 class="text-sm font-extrabold text-navy">Comparativo de Trilhas</h2>
-          <div class="space-y-2.5">
-            <div>
-              <div class="flex justify-between text-xs font-semibold mb-1">
-                <span class="text-navy">Leitura Bíblica</span>
-                <span id="comp-bible-label" class="text-slateBlue">0 / 334 (0%)</span>
-              </div>
-              <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-                <div id="comp-bible-bar" class="h-full bg-navy rounded-full transition-all duration-500" style="width: 0%;"></div>
-              </div>
-            </div>
-            <div>
-              <div class="flex justify-between text-xs font-semibold mb-1">
-                <span class="text-wing">Saga Wingfeather</span>
-                <span id="comp-wing-label" class="text-wing">0 / 310 (0%)</span>
-              </div>
-              <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-                <div id="comp-wing-bar" class="h-full bg-wing rounded-full transition-all duration-500" style="width: 0%;"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 8 Frentes de Leitura -->
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3">
-          <h2 class="text-sm font-extrabold text-navy">Progresso por Parte / Livro</h2>
-          <div id="progress-books" class="space-y-3"></div>
-        </div>
-
-        <!-- Progresso Mensal -->
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3">
-          <h2 class="text-sm font-extrabold text-navy">Progresso Mensal (Jan a Nov/2027)</h2>
-          <div id="progress-months" class="space-y-2.5"></div>
-        </div>
-
-        <!-- Backup e Configurações -->
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3">
-          <h2 class="text-sm font-extrabold text-navy">Backup &amp; Dados</h2>
-          <p class="text-xs text-slate-500">Seus checks e anotações são salvos automaticamente neste celular. Use as opções abaixo para fazer backup ou restaurar.</p>
-          <div class="grid grid-cols-1 gap-2">
-            <button id="btn-export-backup" class="w-full py-2.5 px-4 rounded-xl bg-navy text-white text-xs font-bold hover:bg-slateBlue active:scale-[0.98] transition">Exportar Backup (JSON)</button>
-            <label class="w-full py-2.5 px-4 rounded-xl bg-teal-50 text-wing border border-teal-200 text-xs font-bold text-center cursor-pointer hover:bg-teal-100 active:scale-[0.98] transition">
-              Restaurar Backup (JSON)
-              <input id="input-import-backup" type="file" accept="application/json" class="hidden" />
-            </label>
-            <button id="btn-reset-progress" class="w-full py-2.5 px-4 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold hover:bg-rose-100 active:scale-[0.98] transition">Reiniciar Progresso</button>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <!-- Navegação Inferior Fixa (Bottom Tab Bar) -->
-    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white/95 backdrop-blur-md border-t border-slate-200 bottom-nav-shadow z-40 pb-safe">
-      <div class="grid grid-cols-3">
-        <button data-tab="hoje" class="nav-tab-btn py-2.5 flex flex-col items-center justify-center gap-1 text-navy font-bold transition">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-          <span class="text-[11px]">Hoje</span>
-        </button>
-        <button data-tab="plano" class="nav-tab-btn py-2.5 flex flex-col items-center justify-center gap-1 text-slate-400 font-medium transition">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-          <span class="text-[11px]">Plano</span>
-        </button>
-        <button data-tab="progresso" class="nav-tab-btn py-2.5 flex flex-col items-center justify-center gap-1 text-slate-400 font-medium transition">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-          <span class="text-[11px]">Progresso</span>
-        </button>
-      </div>
-    </nav>
-  </div>
-
-  <!-- Modal Customizado (sem alert/confirm) -->
-  <div id="app-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-xs w-full p-5 shadow-2xl space-y-4">
-      <h3 id="modal-title" class="text-base font-extrabold text-navy">Confirmar</h3>
-      <p id="modal-message" class="text-sm text-slate-600"></p>
-      <div class="flex gap-2 justify-end">
-        <button id="modal-cancel" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Cancelar</button>
-        <button id="modal-confirm" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Confirmar</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Toast de Notificação -->
-  <div id="app-toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-2 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-300"></div>
-
-  <script>
-    /**
-     * DADOS COMPLETOS DO PLANO DE LEITURA 2027 (01/01/2027 a 30/11/2027)
-     * 334 leituras bíblicas + 310 leituras da Saga Wingfeather = 644 leituras totais
-     */
-    const STORAGE_KEY = 'plano_leitura_2027_ian_melissa_v1';
-
-    const MONTHS = [
-      { id: 1, name: 'Jan', full: 'Janeiro' },
-      { id: 2, name: 'Fev', full: 'Fevereiro' },
-      { id: 3, name: 'Mar', full: 'Março' },
-      { id: 4, name: 'Abr', full: 'Abril' },
-      { id: 5, name: 'Mai', full: 'Maio' },
-      { id: 6, name: 'Jun', full: 'Junho' },
-      { id: 7, name: 'Jul', full: 'Julho' },
-      { id: 8, name: 'Ago', full: 'Agosto' },
-      { id: 9, name: 'Set', full: 'Setembro' },
-      { id: 10, name: 'Out', full: 'Outubro' },
-      { id: 11, name: 'Nov', full: 'Novembro' }
-    ];
-
-    // 1. Histórias Bíblicas de Jesus (44 dias: 01/01 a 13/02)
-    const historiasJesus = [
-      ['A História e a Música', '12'],
-      ['O Princípio: um Lar Perfeito', '18'],
-      ['A Terrível Mentira', '28'],
-      ['Um Novo Começo', '38'],
-      ['Uma Gigantesca Escadaria para o Céu', '48'],
-      ['O Filho das Gargalhadas', '56'],
-      ['O Presente', '62'],
-      ['A Menina que Ninguém Queria', '70'],
-      ['O Príncipe Perdoado', '76'],
-      ['O Deus que Socorre!', '84'],
-      ['Deus Abre um Caminho', '92'],
-      ['Dez Maneiras para Ser Perfeito', '100'],
-      ['O Líder Guerreiro', '108'],
-      ['O Pequeno, Suposto... Verdadeiro Rei', '116'],
-      ['O Jovem Herói e o Terrível Gigante', '122'],
-      ['O Bom Pastor', '130'],
-      ['A Menina Serva e o General Orgulhoso', '136'],
-      ['Operação "Sem mais Lágrimas!"', '144'],
-      ['Daniel e a Preocupação Assustadora', '152'],
-      ['Mensagem de Deus', '160'],
-      ['Preparem-se!', '170'],
-      ['Ele Está Aqui!', '176'],
-      ['A Luz de Todo o Mundo', '184'],
-      ['O Rei dos reis', '192'],
-      ['Céu Aberto', '200'],
-      ['Vamos!', '208'],
-      ['Uma Pequena Menina e uma Pobre Frágil Senhora', '214'],
-      ['Como Orar', '222'],
-      ['O Cantor', '228'],
-      ['O Capitão da Tempestade', '236'],
-      ['Está Cheio!', '244'],
-      ['Caça ao Tesouro!', '250'],
-      ['O Amigo das Criancinhas', '256'],
-      ['O Homem que não Tinha um Amigo (Nenhum)', '264'],
-      ['Saiu Correndo', '272'],
-      ['Lavado com Lágrimas', '280'],
-      ['O Rei que Servia', '286'],
-      ['A Escuridão da Noite no Jardim', '294'],
-      ['O Sol Pára de Brilhar', '302'],
-      ['A Maravilhosa Surpresa de Deus', '310'],
-      ['Indo para Casa', '318'],
-      ['Deus Envia Ajuda', '326'],
-      ['Uma Nova Maneira de Ver', '334'],
-      ['Um Sonho do Céu', '342']
-    ];
-
-    // 2. Descobrindo Jesus nos Salmos (92 dias: 14/02 a 16/05)
-    const salmos = [
-      ['Introdução / Cap. 1: A história de Oliver / Bem-vindo aos Salmos', 'vi/1/11'],
-      ['Salmo 1 – Vivo como uma árvore junto às águas', '12'],
-      ['Salmo 2 – Uma profecia sobre Jesus', '14'],
-      ['Salmo 3 – Os Salmos contam histórias / Yahweh – Uma palavra muito especial', '17–19'],
-      ['Salmos 4 – Deus fala com você pelos Salmos', '20'],
-      ['Salmo 5 – Os Salmos nos ajudam a orar', '22'],
-      ['Salmo 6–13 – Oração para dias difíceis', '25'],
-      ['Salmos 8 – Deus é maior do que nossos problemas', '28'],
-      ['Salmo 14 – Notícia ruim chega rápido', '31'],
-      ['Salmo 15 – Mais notícias ruins', '32'],
-      ['Salmo 16 – O segredo para as boas noites', '34'],
-      ['Salmos 17–21 – As orações e o louvor de Davi', '37'],
-      ['Salmo 22:1–11 – Um olhar adiante... para a cruz', '41'],
-      ['Salmo 22:12–18 – Aconteceu conforme o plano de Deus', '42'],
-      ['Salmo 22:22–31 – Seu nome está escondido no Salmo 22', '44'],
-      ['Salmo 23 – Jesus é o nosso Pastor', '46'],
-      ['Salmos 24–31 – Mais orações e louvor de Davi', '48'],
-      ['Salmo 32 – Como pedir perdão a Deus (Parte 1)', '52'],
-      ['Salmos 33–41 – Aprendendo sobre Deus com Davi', '54'],
-      ['Cap. 2: A história de Oliver – O coração de Oliver é transformado', '59'],
-      ['Salmo 42 – Sedento por Deus', '64'],
-      ['Salmo 43 – Esperança em Deus', '66'],
-      ['Salmos 44–49 – Louvores de ações de graça', '69'],
-      ['Salmo 50 – Seu novo cântico', '72'],
-      ['Salmo 51 – Como pedir perdão a Deus (Parte 2)', '75'],
-      ['Salmo 52 – O que fazer quanto aos seus inimigos', '76'],
-      ['Salmo 53 – Um salmo gêmeo para as nações', '78'],
-      ['Salmos 54–60 – As vitórias do rei Davi', '81'],
-      ['Salmos 61–68 – Corra a fé ora', '85'],
-      ['Salmos 69–71 – O sofrimento do nosso Salvador', '88'],
-      ['Salmo 72 – O Rei perfeito', '93'],
-      ['Cap. 3: A história de Oliver – Oliver lê para o vovô', '95'],
-      ['Salmo 73 – Deus é tudo o que eu preciso', '98'],
-      ['Salmo 74 – Lembre-se', '100'],
-      ['Salmos 75–77 – O Rei de todos os reis', '102'],
-      ['Salmo 78 – Conte Suas maravilhas', '105'],
-      ['Salmos 79–83 – Nossa tribulação e a ajuda de Deus', '106'],
-      ['Salmos 84–88 – Orações para tempos difíceis', '110'],
-      ['Salmo 89 – Um reino que dura para sempre', '112'],
-      ['Cap. 4: A história de Oliver – Deus é a força do coração do vovô', '114'],
-      ['Salmo 90 – A verdadeira história de Deus', '118'],
-      ['Salmo 91 – Meu lugar seguro', '121'],
-      ['Salmo 92 – Adoração através dos Salmos', '122'],
-      ['Salmos 93–99 – O Senhor é o nosso Rei!', '124'],
-      ['Salmo 100 – Louve ao Senhor em todo lugar', '129'],
-      ['Salmo 101 – A promessa de Davi', '131'],
-      ['Salmo 102 – Dias difíceis', '132'],
-      ['Salmo 103 – Somos abençoados por causa de Jesus', '135'],
-      ['Salmos 104–106 – Aleluia!', '136'],
-      ['Cap. 5: A história de Oliver – Deus é o refúgio e força de Oliver', '138'],
-      ['Salmo 107 – Diga a todos que venham', '143'],
-      ['Salmo 108 – O panorama geral', '144'],
-      ['Salmo 109 – Deus está pronto para ajudar', '147'],
-      ['Salmo 110 – O anúncio de Deus', '148'],
-      ['Salmos 111–117 – Uma montanha de aleluias', '150'],
-      ['Salmo 118 – Dê graças', '153'],
-      ['Salmo 119 – Você conhece o ABC?', '156'],
-      ['Salmos 120–126 – Um cântico para cada passo', '158'],
-      ['Salmo 127 – Precisamos da ajuda de Deus', '163'],
-      ['Salmos 128–134 – Os últimos sete passos', '164'],
-      ['Salmos 135–137 – Lembre-se e espere no Senhor', '168'],
-      ['Salmos 138–144 – Os últimos salmos do rei Davi', '171'],
-      ['Salmo 145 – De geração a geração', '175'],
-      ['Salmos 146–149 – Temos mais razões para louvar', '176'],
-      ['Salmo 150 – Hora de festejar!', '178'],
-      ['A história de Oliver – Um presente para os outros', '180'],
-      ...Array.from({ length: 25 }, (_, i) => [`Apêndice: Estudo ${i + 1}`, '182–208']),
-      ['Agradecimentos', '208']
-    ];
-
-    // 3. Provérbios (31 dias: 17/05 a 16/06)
-    const proverbios = Array.from({ length: 31 }, (_, i) => [`Provérbios ${i + 1}`, '']);
-
-    // 4. Novo Testamento (167 dias: 17/06 a 30/11)
-    const novoTestamento = [
-      ...Array.from({ length: 24 }, (_, i) => `Mateus ${i + 1}`),
-      'Mateus 25–26', 'Mateus 27–28',
-      'Marcos 1–2', 'Marcos 3–4', 'Marcos 5–7', 'Marcos 8–10', 'Marcos 11–12', 'Marcos 13–14', 'Marcos 15–16',
-      ...Array.from({ length: 24 }, (_, i) => `Lucas ${i + 1}`),
-      'João 1–3', 'João 4–5', 'João 6–8', 'João 9–11', 'João 12–13', 'João 14–15', 'João 16–17', 'João 18–19', 'João 20–21',
-      'Atos 1–2', 'Atos 3–4', 'Atos 5–6', 'Atos 7–8', 'Atos 9–10', 'Atos 11–12', 'Atos 13–14', 'Atos 15–16', 'Atos 17–18', 'Atos 19–20', 'Atos 21–22', 'Atos 23–24', 'Atos 25–26', 'Atos 27–28',
-      'Romanos 1–2', 'Romanos 3–4', 'Romanos 5–6', 'Romanos 7', 'Romanos 8', 'Romanos 9', 'Romanos 10', 'Romanos 11', 'Romanos 12', 'Romanos 13', 'Romanos 14', 'Romanos 15–16',
-      '1 Coríntios 1–2', '1 Coríntios 3–4', '1 Coríntios 5–6', '1 Coríntios 7–8', '1 Coríntios 9–10', '1 Coríntios 11–12', '1 Coríntios 13–14', '1 Coríntios 15–16',
-      '2 Coríntios 1–2', '2 Coríntios 3–4', '2 Coríntios 5–6', '2 Coríntios 7–8', '2 Coríntios 9–10', '2 Coríntios 11–13',
-      'Gálatas 1–2', 'Gálatas 3–4', 'Gálatas 5–6',
-      'Efésios 1–2', 'Efésios 3–4', 'Efésios 5–6',
-      'Filipenses 1', 'Filipenses 2', 'Filipenses 3', 'Filipenses 4',
-      'Colossenses 1', 'Colossenses 2', 'Colossenses 3', 'Colossenses 4',
-      '1 Tessalonicenses 1', '1 Tessalonicenses 2', '1 Tessalonicenses 3–4', '1 Tessalonicenses 5; 2 Tessalonicenses 1', '2 Tessalonicenses 2–3',
-      '1 Timóteo 1–2', '1 Timóteo 3–4', '1 Timóteo 5–6',
-      '2 Timóteo 1–2', '2 Timóteo 3–4',
-      'Tito 1–3', 'Filemom 1; Hebreus 1', 'Hebreus 2–3', 'Hebreus 4–5', 'Hebreus 6–7', 'Hebreus 8–9', 'Hebreus 10–11', 'Hebreus 12–13',
-      'Tiago 1', 'Tiago 2', 'Tiago 3', 'Tiago 4', 'Tiago 5',
-      '1 Pedro 1', '1 Pedro 2', '1 Pedro 3', '1 Pedro 4', '1 Pedro 5',
-      '2 Pedro 1', '2 Pedro 2', '2 Pedro 3',
-      '1 João 1–2', '1 João 3–5', '2 João 1; 3 João 1; Judas 1',
-      'Apocalipse 1–2', 'Apocalipse 3–4', 'Apocalipse 5–6', 'Apocalipse 7–8', 'Apocalipse 9–10', 'Apocalipse 11–12', 'Apocalipse 13–14', 'Apocalipse 15–16', 'Apocalipse 17–18',
-      'Apocalipse 19', 'Apocalipse 20', 'Apocalipse 21', 'Apocalipse 22'
-    ].map(t => [t, '']);
-
-    // Construção das 334 entradas diárias
-    const bibleEntries = [
-      ...historiasJesus.map(([t, p]) => ({ part: 'Histórias Bíblicas de Jesus', title: t, page: p })),
-      ...salmos.map(([t, p]) => ({ part: 'Descobrindo Jesus nos Salmos', title: t, page: p })),
-      ...proverbios.map(([t, p]) => ({ part: 'Provérbios', title: t, page: p })),
-      ...novoTestamento.map(([t, p]) => ({ part: 'Novo Testamento', title: t, page: p }))
-    ];
-
-    function getWingfeatherForDay(dayNum) {
-      if (dayNum < 25) return null;
-      const wIdx = dayNum - 24; // 1..310
-      if (wIdx <= 78) {
-        return { book: 'Livro 1: À Beira do Mar de Escuridão', text: `Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia ${wIdx}/78`, short: `~4 págs. • Dia ${wIdx}/78` };
-      } else if (wIdx <= 156) {
-        const d = wIdx - 78;
-        return { book: 'Livro 2: Norte! Ou Seja Comido', text: `Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia ${d}/78`, short: `~5 págs. • Dia ${d}/78` };
-      } else if (wIdx <= 233) {
-        const d = wIdx - 156;
-        return { book: 'Livro 3: O Monstro nos Vales', text: `Livro 3: O Monstro nos Vales (~6 págs.) - Dia ${d}/77`, short: `~6 págs. • Dia ${d}/77` };
-      } else {
-        const d = wIdx - 233;
-        return { book: 'Livro 4: O Guardião e o Corvo', text: `Livro 4: O Guardião e o Corvo (~7 págs.) - Dia ${d}/77`, short: `~7 págs. • Dia ${d}/77` };
-      }
-    }
-
-    const PLAN_DAYS = [];
-    const startDate = new Date(2027, 0, 1);
-    for (let i = 0; i < bibleEntries.length; i++) {
-      const d = new Date(startDate);
-      d.setDate(startDate.getDate() + i);
-      const dd = String(d.getDate()).padStart(2, '0');
-      const mm = String(d.getMonth() + 1).padStart(2, '0');
-      const yyyy = d.getFullYear();
-      const dayNum = i + 1;
-      PLAN_DAYS.push({
-        day: dayNum,
-        dateStr: `${dd}/${mm}/${yyyy}`,
-        shortDate: `${dd}/${mm}`,
-        month: d.getMonth() + 1,
-        part: bibleEntries[i].part,
-        bible: bibleEntries[i].title,
-        page: bibleEntries[i].page,
-        wing: getWingfeatherForDay(dayNum)
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js');
       });
     }
+  </script>
+  <style>
+    :root {
+      --navy: #1B365D;
+      --slate: #2C5282;
+      --teal: #0D9488;
+      --teal-light: #CCFBF1;
+      --bg: #F8FAFC;
+      --card: #FFFFFF;
+      --text: #1E293B;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --done-bg: #F0FDF4;
+      --done-border: #86EFAC;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+      min-height: 100vh;
+    }
+    header {
+      background: linear-gradient(135deg, var(--navy), var(--slate));
+      color: #fff;
+      padding: 18px 16px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 10px rgba(27,54,93,0.18);
+    }
+    header h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; }
+    header p { font-size: 0.8rem; opacity: 0.85; margin-top: 2px; }
+    .container { max-width: 600px; margin: 0 auto; padding: 14px 14px 20px; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
 
-    // Estado persistido
-    function getDefaultState() {
-      return {
-        bibleDone: { 1: true }, // Dia 1 já vem marcado como concluído
-        wingDone: {},
-        notes: {}
-      };
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(15,23,42,0.04);
+    }
+    .day-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .day-nav button {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--navy);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .day-nav button:disabled { opacity: 0.4; cursor: default; }
+    .day-title { text-align: center; }
+    .day-title .date { font-size: 1.05rem; font-weight: 700; color: var(--navy); }
+    .day-title .meta { font-size: 0.78rem; color: var(--muted); }
+
+    .reading-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 10px;
+      background: #fff;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .reading-item.done {
+      background: var(--done-bg);
+      border-color: var(--done-border);
+    }
+    .check-circle {
+      width: 24px;
+      height: 24px;
+      min-width: 24px;
+      border-radius: 50%;
+      border: 2px solid #94A3B8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+      font-size: 14px;
+      color: #fff;
+      transition: all 0.15s ease;
+    }
+    .reading-item.done .check-circle {
+      background: var(--teal);
+      border-color: var(--teal);
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #E2E8F0;
+      color: var(--navy);
+      margin-bottom: 4px;
+    }
+    .badge.wf { background: var(--teal-light); color: #0F766E; }
+    .reading-title { font-size: 0.96rem; font-weight: 600; color: var(--text); line-height: 1.35; }
+    .reading-item.done .reading-title { text-decoration: line-through; color: var(--muted); }
+    .reading-sub { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
+
+    textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      resize: vertical;
+      min-height: 76px;
+      color: var(--text);
+      margin-top: 6px;
+    }
+    textarea:focus { outline: none; border-color: var(--teal); }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    select, input[type="search"] {
+      flex: 1;
+      min-width: 120px;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      font-size: 0.88rem;
+      color: var(--text);
+    }
+    .plan-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .plan-row:last-child { border-bottom: none; }
+    .plan-row .info { flex: 1; min-width: 0; }
+    .plan-row .row-top { display: flex; align-items: center; gap: 6px; margin-bottom: 2px; }
+    .plan-row .row-date { font-size: 0.78rem; font-weight: 700; color: var(--navy); }
+    .plan-row .row-text { font-size: 0.86rem; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .plan-row .status-dot { font-size: 0.95rem; font-weight: 700; color: var(--teal); }
+
+    .progress-bar-wrap {
+      background: #E2E8F0;
+      border-radius: 999px;
+      height: 12px;
+      overflow: hidden;
+      margin: 8px 0 4px;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--slate), var(--teal));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .stat-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+    .stat-box .num { font-size: 1.4rem; font-weight: 800; color: var(--navy); }
+    .stat-box .lbl { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 11px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+    .btn-primary { background: var(--navy); color: #fff; }
+    .btn-secondary { background: #E2E8F0; color: var(--navy); }
+    .btn-danger { background: #FEE2E2; color: #B91C1C; }
+
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 0 max(10px, env(safe-area-inset-bottom));
+      z-index: 30;
+    }
+    nav.bottom-nav button {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.75rem;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      padding: 4px 16px;
+    }
+    nav.bottom-nav button.active { color: var(--navy); }
+    nav.bottom-nav button .ico { font-size: 1.25rem; }
+
+    #toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--navy);
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 40;
+    }
+    #toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Plano de Leitura 2027</h1>
+    <p>Ian & Melissa — Bíblia & Saga Wingfeather</p>
+  </header>
+
+  <main class="container">
+    <!-- ABA HOJE -->
+    <section id="tab-today" class="tab-pane active">
+      <div class="day-nav">
+        <button id="prev-day" type="button">← Anterior</button>
+        <div class="day-title">
+          <div class="date" id="today-date">01/01/2027</div>
+          <div class="meta" id="today-meta">Dia 1 de 334</div>
+        </div>
+        <button id="next-day" type="button">Próximo →</button>
+      </div>
+
+      <div id="today-cards"></div>
+
+      <div class="card">
+        <label for="day-note" style="font-size:0.84rem;font-weight:700;color:var(--navy);">Anotações / Descobertas do Dia</label>
+        <textarea id="day-note" placeholder="Escreva aqui o que mais chamou atenção na leitura de hoje..."></textarea>
+      </div>
+    </section>
+
+    <!-- ABA PLANO -->
+    <section id="tab-plan" class="tab-pane">
+      <div class="filters">
+        <select id="filter-month">
+          <option value="all">Todos os meses</option>
+          <option value="1">Janeiro</option>
+          <option value="2">Fevereiro</option>
+          <option value="3">Março</option>
+          <option value="4">Abril</option>
+          <option value="5">Maio</option>
+          <option value="6">Junho</option>
+          <option value="7">Julho</option>
+          <option value="8">Agosto</option>
+          <option value="9">Setembro</option>
+          <option value="10">Outubro</option>
+          <option value="11">Novembro</option>
+        </select>
+        <select id="filter-status">
+          <option value="all">Todos</option>
+          <option value="pending">Pendentes</option>
+          <option value="done">Concluídos</option>
+        </select>
+        <input id="filter-search" type="search" placeholder="Buscar leitura...">
+      </div>
+      <div class="card" style="padding:0;" id="plan-list"></div>
+    </section>
+
+    <!-- ABA PROGRESSO -->
+    <section id="tab-progress" class="tab-pane">
+      <div class="stat-grid">
+        <div class="stat-box">
+          <div class="num" id="stat-total-pct">0%</div>
+          <div class="lbl">Progresso Geral</div>
+        </div>
+        <div class="stat-box">
+          <div class="num" id="stat-total-cnt">0/644</div>
+          <div class="lbl">Leituras Concluídas</div>
+        </div>
+        <div class="stat-box">
+          <div class="num" id="stat-bible-cnt">0/334</div>
+          <div class="lbl">Bíblia / Devocionais</div>
+        </div>
+        <div class="stat-box">
+          <div class="num" id="stat-wf-cnt">0/310</div>
+          <div class="lbl">Saga Wingfeather</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="font-size:0.86rem;font-weight:700;color:var(--navy);">Avanço Geral</div>
+        <div class="progress-bar-wrap"><div class="progress-bar-fill" id="bar-overall" style="width:0%"></div></div>
+        <div id="part-bars" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="card">
+        <div style="font-size:0.86rem;font-weight:700;color:var(--navy);margin-bottom:10px;">Backup e Dados</div>
+        <button class="btn btn-primary" id="btn-export" type="button">Exportar Backup (JSON)</button>
+        <button class="btn btn-secondary" id="btn-import" type="button">Restaurar Backup</button>
+        <input type="file" id="file-import" accept=".json,application/json" style="display:none;">
+        <button class="btn btn-danger" id="btn-reset" type="button">Reiniciar Progresso</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button type="button" class="active" data-tab="today"><span class="ico">📖</span>Hoje</button>
+    <button type="button" data-tab="plan"><span class="ico">📅</span>Plano</button>
+    <button type="button" data-tab="progress"><span class="ico">📊</span>Progresso</button>
+  </nav>
+
+  <div id="toast">Salvo!</div>
+
+  <script>
+    const RAW_DATA = [{"d": "2027-01-01", "df": "01/01", "m": 1, "day": 1, "p": "Histórias Bíblicas de Jesus", "l": "A História e a Música", "pg": "12", "c": true, "wf": "", "wfc": false}, {"d": "2027-01-02", "df": "02/01", "m": 1, "day": 2, "p": "Histórias Bíblicas de Jesus", "l": "O Princípio: um Lar Perfeito", "pg": "18", "c": false, "wf": "", "wfc": false}, {"d": "2027-01-03", "df": "03/01", "m": 1, "day": 3, "p": "Histórias Bíblicas de Jesus", "l": "A Terrível Mentira", "pg": "28", "c": false, "wf": "", "wfc": false}, {"d": "2027-01-04", "df": "04/01", "m": 1, "day": 4, "p": "Histórias Bíblicas de Jesus", "l": "Um Novo Começo", "pg": "38", "c": false, "wf": "", "wfc": false}, {"d": "2027-01-05", "df": "05/01", "m": 1, "day": 5, "p": "Histórias Bíblicas de Jesus", "l": "Uma Gigantesca Escadaria para o Céu", "pg": "48", "c": false, "wf": "", "wfc": false}, {"d": "2027-01-06", "df": "06/01", "m": 1, "day": 6, "p": "Histórias Bíblicas de Jesus", "l": "O Filho das Gargalhadas", "pg": "56", "c": false, "wf": "", "wfc": false}, {"d": "2027-01-07", "df": "07/01", "m": 1, "day": 7, "p": "Histórias Bíblicas de Jesus", "l": "O Presente", "pg": "62", "c": false, "wf": "", "wfc": false}, {"d": "2027-01-08", "df": "08/01", "m": 1, "day": 8, "p": "Histórias Bíblicas de Jesus", "l": "A Menina que Ninguém Queria", "pg": "70", "c": false, "wf": "", "wfc": false}, {"d": "2027-01-09", "df": "09/01", "m": 1, "day": 9, "p": "Histórias Bíblicas de Jesus", "l": "O Príncipe Perdoado", "pg": "76", "c": false, "wf": "", "wfc": false}, {"d": "2027-01-10", "df": "10/01", "m": 1, "day": 10, "p": "Histórias Bíblicas de Jesus", "l": "O Deus que Socorre!", "pg": "84", "c": false, "wf": "", "wfc": false}, {"d": "2027-01-11", "df": "11/01", "m": 1, "day": 11, "p": "Histórias Bíblicas de Jesus", "l": "Deus Abre um Caminho", "pg": "92", "c": false, "wf": "", "wfc": false}, {"d": "2027-01-12", "df": "12/01", "m": 1, "day": 12, "p": "Histórias Bíblicas de Jesus", "l": "Dez Maneiras para Ser Perfeito", "pg": "100", "c": false, "wf": "", "wfc": false}, {"d": "2027-01-13", "df": "13/01", "m": 1, "day": 13, "p": "Histórias Bíblicas de Jesus", "l": "O Líder Guerreiro", "pg": "108", "c": false, "wf": "", "wfc": false}, {"d": "2027-01-14", "df": "14/01", "m": 1, "day": 14, "p": "Histórias Bíblicas de Jesus", "l": "O Pequeno, Suposto... Verdadeiro Rei", "pg": "116", "c": false, "wf": "", "wfc": false}, {"d": "2027-01-15", "df": "15/01", "m": 1, "day": 15, "p": "Histórias Bíblicas de Jesus", "l": "O Jovem Herói e o Terrível Gigante", "pg": "122", "c": false, "wf": "", "wfc": false}, {"d": "2027-01-16", "df": "16/01", "m": 1, "day": 16, "p": "Histórias Bíblicas de Jesus", "l": "O Bom Pastor", "pg": "130", "c": false, "wf": "", "wfc": false}, {"d": "2027-01-17", "df": "17/01", "m": 1, "day": 17, "p": "Histórias Bíblicas de Jesus", "l": "A Menina Serva e o General Orgulhoso", "pg": "136", "c": false, "wf": "", "wfc": false}, {"d": "2027-01-18", "df": "18/01", "m": 1, "day": 18, "p": "Histórias Bíblicas de Jesus", "l": "Operação \"Sem mais Lágrimas!\"", "pg": "144", "c": false, "wf": "", "wfc": false}, {"d": "2027-01-19", "df": "19/01", "m": 1, "day": 19, "p": "Histórias Bíblicas de Jesus", "l": "Daniel e a Preocupação Assustadora", "pg": "152", "c": false, "wf": "", "wfc": false}, {"d": "2027-01-20", "df": "20/01", "m": 1, "day": 20, "p": "Histórias Bíblicas de Jesus", "l": "Mensagem de Deus", "pg": "160", "c": false, "wf": "", "wfc": false}, {"d": "2027-01-21", "df": "21/01", "m": 1, "day": 21, "p": "Histórias Bíblicas de Jesus", "l": "Preparem-se!", "pg": "170", "c": false, "wf": "", "wfc": false}, {"d": "2027-01-22", "df": "22/01", "m": 1, "day": 22, "p": "Histórias Bíblicas de Jesus", "l": "Ele Está Aqui!", "pg": "176", "c": false, "wf": "", "wfc": false}, {"d": "2027-01-23", "df": "23/01", "m": 1, "day": 23, "p": "Histórias Bíblicas de Jesus", "l": "A Luz de Todo o Mundo", "pg": "184", "c": false, "wf": "", "wfc": false}, {"d": "2027-01-24", "df": "24/01", "m": 1, "day": 24, "p": "Histórias Bíblicas de Jesus", "l": "O Rei dos reis", "pg": "192", "c": false, "wf": "", "wfc": false}, {"d": "2027-01-25", "df": "25/01", "m": 1, "day": 25, "p": "Histórias Bíblicas de Jesus", "l": "Céu Aberto", "pg": "200", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 1/78", "wfc": false}, {"d": "2027-01-26", "df": "26/01", "m": 1, "day": 26, "p": "Histórias Bíblicas de Jesus", "l": "Vamos!", "pg": "208", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 2/78", "wfc": false}, {"d": "2027-01-27", "df": "27/01", "m": 1, "day": 27, "p": "Histórias Bíblicas de Jesus", "l": "Uma Pequena Menina e uma Pobre Frágil Senhora", "pg": "214", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 3/78", "wfc": false}, {"d": "2027-01-28", "df": "28/01", "m": 1, "day": 28, "p": "Histórias Bíblicas de Jesus", "l": "Como Orar", "pg": "222", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 4/78", "wfc": false}, {"d": "2027-01-29", "df": "29/01", "m": 1, "day": 29, "p": "Histórias Bíblicas de Jesus", "l": "O Cantor", "pg": "228", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 5/78", "wfc": false}, {"d": "2027-01-30", "df": "30/01", "m": 1, "day": 30, "p": "Histórias Bíblicas de Jesus", "l": "O Capitão da Tempestade", "pg": "236", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 6/78", "wfc": false}, {"d": "2027-01-31", "df": "31/01", "m": 1, "day": 31, "p": "Histórias Bíblicas de Jesus", "l": "Está Cheio!", "pg": "244", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 7/78", "wfc": false}, {"d": "2027-02-01", "df": "01/02", "m": 2, "day": 32, "p": "Histórias Bíblicas de Jesus", "l": "Caça ao Tesouro!", "pg": "250", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 8/78", "wfc": false}, {"d": "2027-02-02", "df": "02/02", "m": 2, "day": 33, "p": "Histórias Bíblicas de Jesus", "l": "O Amigo das Criancinhas", "pg": "256", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 9/78", "wfc": false}, {"d": "2027-02-03", "df": "03/02", "m": 2, "day": 34, "p": "Histórias Bíblicas de Jesus", "l": "O Homem que não Tinha um Amigo (Nenhum)", "pg": "264", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 10/78", "wfc": false}, {"d": "2027-02-04", "df": "04/02", "m": 2, "day": 35, "p": "Histórias Bíblicas de Jesus", "l": "Saiu Correndo", "pg": "272", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 11/78", "wfc": false}, {"d": "2027-02-05", "df": "05/02", "m": 2, "day": 36, "p": "Histórias Bíblicas de Jesus", "l": "Lavado com Lágrimas", "pg": "280", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 12/78", "wfc": false}, {"d": "2027-02-06", "df": "06/02", "m": 2, "day": 37, "p": "Histórias Bíblicas de Jesus", "l": "O Rei que Servia", "pg": "286", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 13/78", "wfc": false}, {"d": "2027-02-07", "df": "07/02", "m": 2, "day": 38, "p": "Histórias Bíblicas de Jesus", "l": "A Escuridão da Noite no Jardim", "pg": "294", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 14/78", "wfc": false}, {"d": "2027-02-08", "df": "08/02", "m": 2, "day": 39, "p": "Histórias Bíblicas de Jesus", "l": "O Sol Pára de Brilhar", "pg": "302", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 15/78", "wfc": false}, {"d": "2027-02-09", "df": "09/02", "m": 2, "day": 40, "p": "Histórias Bíblicas de Jesus", "l": "A Maravilhosa Surpresa de Deus", "pg": "310", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 16/78", "wfc": false}, {"d": "2027-02-10", "df": "10/02", "m": 2, "day": 41, "p": "Histórias Bíblicas de Jesus", "l": "Indo para Casa", "pg": "318", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 17/78", "wfc": false}, {"d": "2027-02-11", "df": "11/02", "m": 2, "day": 42, "p": "Histórias Bíblicas de Jesus", "l": "Deus Envia Ajuda", "pg": "326", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 18/78", "wfc": false}, {"d": "2027-02-12", "df": "12/02", "m": 2, "day": 43, "p": "Histórias Bíblicas de Jesus", "l": "Uma Nova Maneira de Ver", "pg": "334", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 19/78", "wfc": false}, {"d": "2027-02-13", "df": "13/02", "m": 2, "day": 44, "p": "Histórias Bíblicas de Jesus", "l": "Um Sonho do Céu", "pg": "342", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 20/78", "wfc": false}, {"d": "2027-02-14", "df": "14/02", "m": 2, "day": 45, "p": "Descobrindo Jesus nos Salmos", "l": "Introdução / Cap. 1: A história de Oliver / Bem-vindo aos Salmos", "pg": "vi/1/11", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 21/78", "wfc": false}, {"d": "2027-02-15", "df": "15/02", "m": 2, "day": 46, "p": "Descobrindo Jesus nos Salmos", "l": "Salmo 1 – Vivo como uma árvore junto às águas", "pg": "12", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 22/78", "wfc": false}, {"d": "2027-02-16", "df": "16/02", "m": 2, "day": 47, "p": "Descobrindo Jesus nos Salmos", "l": "Salmo 2 – Uma profecia sobre Jesus", "pg": "14", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 23/78", "wfc": false}, {"d": "2027-02-17", "df": "17/02", "m": 2, "day": 48, "p": "Descobrindo Jesus nos Salmos", "l": "Salmo 3 – Os Salmos contam histórias / Yahweh – Uma palavra muito especial", "pg": "17–19", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 24/78", "wfc": false}, {"d": "2027-02-18", "df": "18/02", "m": 2, "day": 49, "p": "Descobrindo Jesus nos Salmos", "l": "Salmos 4 - Deus fala com você pelos Salmos", "pg": "20", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 25/78", "wfc": false}, {"d": "2027-02-19", "df": "19/02", "m": 2, "day": 50, "p": "Descobrindo Jesus nos Salmos", "l": "Salmo 5 – Os Salmos nos ajudam a orar", "pg": "22", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 26/78", "wfc": false}, {"d": "2027-02-20", "df": "20/02", "m": 2, "day": 51, "p": "Descobrindo Jesus nos Salmos", "l": "Salmo 6 - 13 – Oração para dias difíceis", "pg": "25", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 27/78", "wfc": false}, {"d": "2027-02-21", "df": "21/02", "m": 2, "day": 52, "p": "Descobrindo Jesus nos Salmos", "l": "Salmos 8 – Deus é maior do que nossos problemas", "pg": "28", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 28/78", "wfc": false}, {"d": "2027-02-22", "df": "22/02", "m": 2, "day": 53, "p": "Descobrindo Jesus nos Salmos", "l": "Salmo 14 – Notícia ruim chega rápido", "pg": "31", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 29/78", "wfc": false}, {"d": "2027-02-23", "df": "23/02", "m": 2, "day": 54, "p": "Descobrindo Jesus nos Salmos", "l": "Salmo 15 – Mais notícias ruins", "pg": "32", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 30/78", "wfc": false}, {"d": "2027-02-24", "df": "24/02", "m": 2, "day": 55, "p": "Descobrindo Jesus nos Salmos", "l": "Salmo 16 – O segredo para as boas noites", "pg": "34", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 31/78", "wfc": false}, {"d": "2027-02-25", "df": "25/02", "m": 2, "day": 56, "p": "Descobrindo Jesus nos Salmos", "l": "Salmos 17–21 – As orações e o louvor de Davi", "pg": "37", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 32/78", "wfc": false}, {"d": "2027-02-26", "df": "26/02", "m": 2, "day": 57, "p": "Descobrindo Jesus nos Salmos", "l": "Salmo 22:1–11 – Um olhar adiante... para a cruz", "pg": "41", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 33/78", "wfc": false}, {"d": "2027-02-27", "df": "27/02", "m": 2, "day": 58, "p": "Descobrindo Jesus nos Salmos", "l": "Salmo 22:12–18 – Aconteceu conforme o plano de Deus", "pg": "42", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 34/78", "wfc": false}, {"d": "2027-02-28", "df": "28/02", "m": 2, "day": 59, "p": "Descobrindo Jesus nos Salmos", "l": "Salmo 22:22–31 – Seu nome está escondido no Salmo 22", "pg": "44", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 35/78", "wfc": false}, {"d": "2027-03-01", "df": "01/03", "m": 3, "day": 60, "p": "Descobrindo Jesus nos Salmos", "l": "Salmo 23 – Jesus é o nosso Pastor", "pg": "46", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 36/78", "wfc": false}, {"d": "2027-03-02", "df": "02/03", "m": 3, "day": 61, "p": "Descobrindo Jesus nos Salmos", "l": "Salmos 24–31 – Mais orações e louvor de Davi", "pg": "48", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 37/78", "wfc": false}, {"d": "2027-03-03", "df": "03/03", "m": 3, "day": 62, "p": "Descobrindo Jesus nos Salmos", "l": "Salmo 32 – Como pedir perdão a Deus (Parte 1)", "pg": "52", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 38/78", "wfc": false}, {"d": "2027-03-04", "df": "04/03", "m": 3, "day": 63, "p": "Descobrindo Jesus nos Salmos", "l": "Salmos 33–41 – Aprendendo sobre Deus com Davi", "pg": "54", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 39/78", "wfc": false}, {"d": "2027-03-05", "df": "05/03", "m": 3, "day": 64, "p": "Descobrindo Jesus nos Salmos", "l": "Cap. 2: A história de Oliver – O coração de Oliver é transformado", "pg": "59", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 40/78", "wfc": false}, {"d": "2027-03-06", "df": "06/03", "m": 3, "day": 65, "p": "Descobrindo Jesus nos Salmos", "l": "Salmo 42 – Sedento por Deus", "pg": "64", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 41/78", "wfc": false}, {"d": "2027-03-07", "df": "07/03", "m": 3, "day": 66, "p": "Descobrindo Jesus nos Salmos", "l": "Salmo 43 – Esperança em Deus", "pg": "66", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 42/78", "wfc": false}, {"d": "2027-03-08", "df": "08/03", "m": 3, "day": 67, "p": "Descobrindo Jesus nos Salmos", "l": "Salmos 44–49 – Louvores de ações de graça", "pg": "69", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 43/78", "wfc": false}, {"d": "2027-03-09", "df": "09/03", "m": 3, "day": 68, "p": "Descobrindo Jesus nos Salmos", "l": "Salmo 50 – Seu novo cântico", "pg": "72", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 44/78", "wfc": false}, {"d": "2027-03-10", "df": "10/03", "m": 3, "day": 69, "p": "Descobrindo Jesus nos Salmos", "l": "Salmo 51 – Como pedir perdão a Deus (Parte 2)", "pg": "75", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 45/78", "wfc": false}, {"d": "2027-03-11", "df": "11/03", "m": 3, "day": 70, "p": "Descobrindo Jesus nos Salmos", "l": "Salmo 52 – O que fazer quanto aos seus inimigos", "pg": "76", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 46/78", "wfc": false}, {"d": "2027-03-12", "df": "12/03", "m": 3, "day": 71, "p": "Descobrindo Jesus nos Salmos", "l": "Salmo 53 – Um salmo gêmeo para as nações", "pg": "78", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 47/78", "wfc": false}, {"d": "2027-03-13", "df": "13/03", "m": 3, "day": 72, "p": "Descobrindo Jesus nos Salmos", "l": "Salmos 54–60 – As vitórias do rei Davi", "pg": "81", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 48/78", "wfc": false}, {"d": "2027-03-14", "df": "14/03", "m": 3, "day": 73, "p": "Descobrindo Jesus nos Salmos", "l": "Salmos 61–68 – Corra a fé ora", "pg": "85", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 49/78", "wfc": false}, {"d": "2027-03-15", "df": "15/03", "m": 3, "day": 74, "p": "Descobrindo Jesus nos Salmos", "l": "Salmos 69–71 – O sofrimento do nosso Salvador", "pg": "88", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 50/78", "wfc": false}, {"d": "2027-03-16", "df": "16/03", "m": 3, "day": 75, "p": "Descobrindo Jesus nos Salmos", "l": "Salmo 72 – O Rei perfeito", "pg": "93", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 51/78", "wfc": false}, {"d": "2027-03-17", "df": "17/03", "m": 3, "day": 76, "p": "Descobrindo Jesus nos Salmos", "l": "Cap. 3: A história de Oliver – Oliver lê para o vovô", "pg": "95", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 52/78", "wfc": false}, {"d": "2027-03-18", "df": "18/03", "m": 3, "day": 77, "p": "Descobrindo Jesus nos Salmos", "l": "Salmo 73 – Deus é tudo o que eu preciso", "pg": "98", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 53/78", "wfc": false}, {"d": "2027-03-19", "df": "19/03", "m": 3, "day": 78, "p": "Descobrindo Jesus nos Salmos", "l": "Salmo 74 – Lembre-se", "pg": "100", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 54/78", "wfc": false}, {"d": "2027-03-20", "df": "20/03", "m": 3, "day": 79, "p": "Descobrindo Jesus nos Salmos", "l": "Salmos 75–77 – O Rei de todos os reis", "pg": "102", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 55/78", "wfc": false}, {"d": "2027-03-21", "df": "21/03", "m": 3, "day": 80, "p": "Descobrindo Jesus nos Salmos", "l": "Salmo 78 – Conte Suas maravilhas", "pg": "105", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 56/78", "wfc": false}, {"d": "2027-03-22", "df": "22/03", "m": 3, "day": 81, "p": "Descobrindo Jesus nos Salmos", "l": "Salmos 79–83 – Nossa tribulação e a ajuda de Deus", "pg": "106", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 57/78", "wfc": false}, {"d": "2027-03-23", "df": "23/03", "m": 3, "day": 82, "p": "Descobrindo Jesus nos Salmos", "l": "Salmos 84–88 – Orações para tempos difíceis", "pg": "110", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 58/78", "wfc": false}, {"d": "2027-03-24", "df": "24/03", "m": 3, "day": 83, "p": "Descobrindo Jesus nos Salmos", "l": "Salmo 89 – Um reino que dura para sempre", "pg": "112", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 59/78", "wfc": false}, {"d": "2027-03-25", "df": "25/03", "m": 3, "day": 84, "p": "Descobrindo Jesus nos Salmos", "l": "Cap. 4: A história de Oliver – Deus é a força do coração do vovô", "pg": "114", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 60/78", "wfc": false}, {"d": "2027-03-26", "df": "26/03", "m": 3, "day": 85, "p": "Descobrindo Jesus nos Salmos", "l": "Salmo 90 – A verdadeira história de Deus", "pg": "118", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 61/78", "wfc": false}, {"d": "2027-03-27", "df": "27/03", "m": 3, "day": 86, "p": "Descobrindo Jesus nos Salmos", "l": "Salmo 91 – Meu lugar seguro", "pg": "121", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 62/78", "wfc": false}, {"d": "2027-03-28", "df": "28/03", "m": 3, "day": 87, "p": "Descobrindo Jesus nos Salmos", "l": "Salmo 92 – Adoração através dos Salmos", "pg": "122", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 63/78", "wfc": false}, {"d": "2027-03-29", "df": "29/03", "m": 3, "day": 88, "p": "Descobrindo Jesus nos Salmos", "l": "Salmos 93–99 – O Senhor é o nosso Rei!", "pg": "124", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 64/78", "wfc": false}, {"d": "2027-03-30", "df": "30/03", "m": 3, "day": 89, "p": "Descobrindo Jesus nos Salmos", "l": "Salmo 100 – Louve ao Senhor em todo lugar", "pg": "129", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 65/78", "wfc": false}, {"d": "2027-03-31", "df": "31/03", "m": 3, "day": 90, "p": "Descobrindo Jesus nos Salmos", "l": "Salmo 101 – A promessa de Davi", "pg": "131", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 66/78", "wfc": false}, {"d": "2027-04-01", "df": "01/04", "m": 4, "day": 91, "p": "Descobrindo Jesus nos Salmos", "l": "Salmo 102 – Dias difíceis", "pg": "132", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 67/78", "wfc": false}, {"d": "2027-04-02", "df": "02/04", "m": 4, "day": 92, "p": "Descobrindo Jesus nos Salmos", "l": "Salmo 103 – Somos abençoados por causa de Jesus", "pg": "135", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 68/78", "wfc": false}, {"d": "2027-04-03", "df": "03/04", "m": 4, "day": 93, "p": "Descobrindo Jesus nos Salmos", "l": "Salmos 104–106 – Aleluia!", "pg": "136", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 69/78", "wfc": false}, {"d": "2027-04-04", "df": "04/04", "m": 4, "day": 94, "p": "Descobrindo Jesus nos Salmos", "l": "Cap. 5: A história de Oliver – Deus é o refúgio e força de Oliver", "pg": "138", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 70/78", "wfc": false}, {"d": "2027-04-05", "df": "05/04", "m": 4, "day": 95, "p": "Descobrindo Jesus nos Salmos", "l": "Salmo 107 – Diga a todos que venham", "pg": "143", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 71/78", "wfc": false}, {"d": "2027-04-06", "df": "06/04", "m": 4, "day": 96, "p": "Descobrindo Jesus nos Salmos", "l": "Salmo 108 – O panorama geral", "pg": "144", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 72/78", "wfc": false}, {"d": "2027-04-07", "df": "07/04", "m": 4, "day": 97, "p": "Descobrindo Jesus nos Salmos", "l": "Salmo 109 – Deus está pronto para ajudar", "pg": "147", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 73/78", "wfc": false}, {"d": "2027-04-08", "df": "08/04", "m": 4, "day": 98, "p": "Descobrindo Jesus nos Salmos", "l": "Salmo 110 – O anúncio de Deus", "pg": "148", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 74/78", "wfc": false}, {"d": "2027-04-09", "df": "09/04", "m": 4, "day": 99, "p": "Descobrindo Jesus nos Salmos", "l": "Salmos 111–117 – Uma montanha de aleluias", "pg": "150", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 75/78", "wfc": false}, {"d": "2027-04-10", "df": "10/04", "m": 4, "day": 100, "p": "Descobrindo Jesus nos Salmos", "l": "Salmo 118 – Dê graças", "pg": "153", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 76/78", "wfc": false}, {"d": "2027-04-11", "df": "11/04", "m": 4, "day": 101, "p": "Descobrindo Jesus nos Salmos", "l": "Salmo 119 – Você conhece o ABC?", "pg": "156", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 77/78", "wfc": false}, {"d": "2027-04-12", "df": "12/04", "m": 4, "day": 102, "p": "Descobrindo Jesus nos Salmos", "l": "Salmos 120–126 – Um cântico para cada passo", "pg": "158", "c": false, "wf": "Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia 78/78", "wfc": false}, {"d": "2027-04-13", "df": "13/04", "m": 4, "day": 103, "p": "Descobrindo Jesus nos Salmos", "l": "Salmo 127 – Precisamos da ajuda de Deus", "pg": "163", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 1/78", "wfc": false}, {"d": "2027-04-14", "df": "14/04", "m": 4, "day": 104, "p": "Descobrindo Jesus nos Salmos", "l": "Salmos 128–134 – Os últimos sete passos", "pg": "164", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 2/78", "wfc": false}, {"d": "2027-04-15", "df": "15/04", "m": 4, "day": 105, "p": "Descobrindo Jesus nos Salmos", "l": "Salmos 135–137 – Lembre-se e espere no Senhor", "pg": "168", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 3/78", "wfc": false}, {"d": "2027-04-16", "df": "16/04", "m": 4, "day": 106, "p": "Descobrindo Jesus nos Salmos", "l": "Salmos 138–144 – Os últimos salmos do rei Davi", "pg": "171", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 4/78", "wfc": false}, {"d": "2027-04-17", "df": "17/04", "m": 4, "day": 107, "p": "Descobrindo Jesus nos Salmos", "l": "Salmo 145 – De geração a geração", "pg": "175", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 5/78", "wfc": false}, {"d": "2027-04-18", "df": "18/04", "m": 4, "day": 108, "p": "Descobrindo Jesus nos Salmos", "l": "Salmos 146–149 – Temos mais razões para louvar", "pg": "176", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 6/78", "wfc": false}, {"d": "2027-04-19", "df": "19/04", "m": 4, "day": 109, "p": "Descobrindo Jesus nos Salmos", "l": "Salmo 150 – Hora de festejar!", "pg": "178", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 7/78", "wfc": false}, {"d": "2027-04-20", "df": "20/04", "m": 4, "day": 110, "p": "Descobrindo Jesus nos Salmos", "l": "A história de Oliver – Um presente para os outros", "pg": "180", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 8/78", "wfc": false}, {"d": "2027-04-21", "df": "21/04", "m": 4, "day": 111, "p": "Descobrindo Jesus nos Salmos", "l": "Apêndice: Estudo 1", "pg": "182–208", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 9/78", "wfc": false}, {"d": "2027-04-22", "df": "22/04", "m": 4, "day": 112, "p": "Descobrindo Jesus nos Salmos", "l": "Apêndice: Estudo 2", "pg": "182–208", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 10/78", "wfc": false}, {"d": "2027-04-23", "df": "23/04", "m": 4, "day": 113, "p": "Descobrindo Jesus nos Salmos", "l": "Apêndice: Estudo 3", "pg": "182–208", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 11/78", "wfc": false}, {"d": "2027-04-24", "df": "24/04", "m": 4, "day": 114, "p": "Descobrindo Jesus nos Salmos", "l": "Apêndice: Estudo 4", "pg": "182–208", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 12/78", "wfc": false}, {"d": "2027-04-25", "df": "25/04", "m": 4, "day": 115, "p": "Descobrindo Jesus nos Salmos", "l": "Apêndice: Estudo 5", "pg": "182–208", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 13/78", "wfc": false}, {"d": "2027-04-26", "df": "26/04", "m": 4, "day": 116, "p": "Descobrindo Jesus nos Salmos", "l": "Apêndice: Estudo 6", "pg": "182–208", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 14/78", "wfc": false}, {"d": "2027-04-27", "df": "27/04", "m": 4, "day": 117, "p": "Descobrindo Jesus nos Salmos", "l": "Apêndice: Estudo 7", "pg": "182–208", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 15/78", "wfc": false}, {"d": "2027-04-28", "df": "28/04", "m": 4, "day": 118, "p": "Descobrindo Jesus nos Salmos", "l": "Apêndice: Estudo 8", "pg": "182–208", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 16/78", "wfc": false}, {"d": "2027-04-29", "df": "29/04", "m": 4, "day": 119, "p": "Descobrindo Jesus nos Salmos", "l": "Apêndice: Estudo 9", "pg": "182–208", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 17/78", "wfc": false}, {"d": "2027-04-30", "df": "30/04", "m": 4, "day": 120, "p": "Descobrindo Jesus nos Salmos", "l": "Apêndice: Estudo 10", "pg": "182–208", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 18/78", "wfc": false}, {"d": "2027-05-01", "df": "01/05", "m": 5, "day": 121, "p": "Descobrindo Jesus nos Salmos", "l": "Apêndice: Estudo 11", "pg": "182–208", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 19/78", "wfc": false}, {"d": "2027-05-02", "df": "02/05", "m": 5, "day": 122, "p": "Descobrindo Jesus nos Salmos", "l": "Apêndice: Estudo 12", "pg": "182–208", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 20/78", "wfc": false}, {"d": "2027-05-03", "df": "03/05", "m": 5, "day": 123, "p": "Descobrindo Jesus nos Salmos", "l": "Apêndice: Estudo 13", "pg": "182–208", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 21/78", "wfc": false}, {"d": "2027-05-04", "df": "04/05", "m": 5, "day": 124, "p": "Descobrindo Jesus nos Salmos", "l": "Apêndice: Estudo 14", "pg": "182–208", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 22/78", "wfc": false}, {"d": "2027-05-05", "df": "05/05", "m": 5, "day": 125, "p": "Descobrindo Jesus nos Salmos", "l": "Apêndice: Estudo 15", "pg": "182–208", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 23/78", "wfc": false}, {"d": "2027-05-06", "df": "06/05", "m": 5, "day": 126, "p": "Descobrindo Jesus nos Salmos", "l": "Apêndice: Estudo 16", "pg": "182–208", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 24/78", "wfc": false}, {"d": "2027-05-07", "df": "07/05", "m": 5, "day": 127, "p": "Descobrindo Jesus nos Salmos", "l": "Apêndice: Estudo 17", "pg": "182–208", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 25/78", "wfc": false}, {"d": "2027-05-08", "df": "08/05", "m": 5, "day": 128, "p": "Descobrindo Jesus nos Salmos", "l": "Apêndice: Estudo 18", "pg": "182–208", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 26/78", "wfc": false}, {"d": "2027-05-09", "df": "09/05", "m": 5, "day": 129, "p": "Descobrindo Jesus nos Salmos", "l": "Apêndice: Estudo 19", "pg": "182–208", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 27/78", "wfc": false}, {"d": "2027-05-10", "df": "10/05", "m": 5, "day": 130, "p": "Descobrindo Jesus nos Salmos", "l": "Apêndice: Estudo 20", "pg": "182–208", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 28/78", "wfc": false}, {"d": "2027-05-11", "df": "11/05", "m": 5, "day": 131, "p": "Descobrindo Jesus nos Salmos", "l": "Apêndice: Estudo 21", "pg": "182–208", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 29/78", "wfc": false}, {"d": "2027-05-12", "df": "12/05", "m": 5, "day": 132, "p": "Descobrindo Jesus nos Salmos", "l": "Apêndice: Estudo 22", "pg": "182–208", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 30/78", "wfc": false}, {"d": "2027-05-13", "df": "13/05", "m": 5, "day": 133, "p": "Descobrindo Jesus nos Salmos", "l": "Apêndice: Estudo 23", "pg": "182–208", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 31/78", "wfc": false}, {"d": "2027-05-14", "df": "14/05", "m": 5, "day": 134, "p": "Descobrindo Jesus nos Salmos", "l": "Apêndice: Estudo 24", "pg": "182–208", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 32/78", "wfc": false}, {"d": "2027-05-15", "df": "15/05", "m": 5, "day": 135, "p": "Descobrindo Jesus nos Salmos", "l": "Apêndice: Estudo 25", "pg": "182–208", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 33/78", "wfc": false}, {"d": "2027-05-16", "df": "16/05", "m": 5, "day": 136, "p": "Descobrindo Jesus nos Salmos", "l": "Agradecimentos", "pg": "208", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 34/78", "wfc": false}, {"d": "2027-05-17", "df": "17/05", "m": 5, "day": 137, "p": "Provérbios", "l": "Provérbios 1", "pg": "", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 35/78", "wfc": false}, {"d": "2027-05-18", "df": "18/05", "m": 5, "day": 138, "p": "Provérbios", "l": "Provérbios 2", "pg": "", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 36/78", "wfc": false}, {"d": "2027-05-19", "df": "19/05", "m": 5, "day": 139, "p": "Provérbios", "l": "Provérbios 3", "pg": "", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 37/78", "wfc": false}, {"d": "2027-05-20", "df": "20/05", "m": 5, "day": 140, "p": "Provérbios", "l": "Provérbios 4", "pg": "", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 38/78", "wfc": false}, {"d": "2027-05-21", "df": "21/05", "m": 5, "day": 141, "p": "Provérbios", "l": "Provérbios 5", "pg": "", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 39/78", "wfc": false}, {"d": "2027-05-22", "df": "22/05", "m": 5, "day": 142, "p": "Provérbios", "l": "Provérbios 6", "pg": "", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 40/78", "wfc": false}, {"d": "2027-05-23", "df": "23/05", "m": 5, "day": 143, "p": "Provérbios", "l": "Provérbios 7", "pg": "", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 41/78", "wfc": false}, {"d": "2027-05-24", "df": "24/05", "m": 5, "day": 144, "p": "Provérbios", "l": "Provérbios 8", "pg": "", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 42/78", "wfc": false}, {"d": "2027-05-25", "df": "25/05", "m": 5, "day": 145, "p": "Provérbios", "l": "Provérbios 9", "pg": "", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 43/78", "wfc": false}, {"d": "2027-05-26", "df": "26/05", "m": 5, "day": 146, "p": "Provérbios", "l": "Provérbios 10", "pg": "", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 44/78", "wfc": false}, {"d": "2027-05-27", "df": "27/05", "m": 5, "day": 147, "p": "Provérbios", "l": "Provérbios 11", "pg": "", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 45/78", "wfc": false}, {"d": "2027-05-28", "df": "28/05", "m": 5, "day": 148, "p": "Provérbios", "l": "Provérbios 12", "pg": "", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 46/78", "wfc": false}, {"d": "2027-05-29", "df": "29/05", "m": 5, "day": 149, "p": "Provérbios", "l": "Provérbios 13", "pg": "", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 47/78", "wfc": false}, {"d": "2027-05-30", "df": "30/05", "m": 5, "day": 150, "p": "Provérbios", "l": "Provérbios 14", "pg": "", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 48/78", "wfc": false}, {"d": "2027-05-31", "df": "31/05", "m": 5, "day": 151, "p": "Provérbios", "l": "Provérbios 15", "pg": "", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 49/78", "wfc": false}, {"d": "2027-06-01", "df": "01/06", "m": 6, "day": 152, "p": "Provérbios", "l": "Provérbios 16", "pg": "", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 50/78", "wfc": false}, {"d": "2027-06-02", "df": "02/06", "m": 6, "day": 153, "p": "Provérbios", "l": "Provérbios 17", "pg": "", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 51/78", "wfc": false}, {"d": "2027-06-03", "df": "03/06", "m": 6, "day": 154, "p": "Provérbios", "l": "Provérbios 18", "pg": "", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 52/78", "wfc": false}, {"d": "2027-06-04", "df": "04/06", "m": 6, "day": 155, "p": "Provérbios", "l": "Provérbios 19", "pg": "", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 53/78", "wfc": false}, {"d": "2027-06-05", "df": "05/06", "m": 6, "day": 156, "p": "Provérbios", "l": "Provérbios 20", "pg": "", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 54/78", "wfc": false}, {"d": "2027-06-06", "df": "06/06", "m": 6, "day": 157, "p": "Provérbios", "l": "Provérbios 21", "pg": "", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 55/78", "wfc": false}, {"d": "2027-06-07", "df": "07/06", "m": 6, "day": 158, "p": "Provérbios", "l": "Provérbios 22", "pg": "", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 56/78", "wfc": false}, {"d": "2027-06-08", "df": "08/06", "m": 6, "day": 159, "p": "Provérbios", "l": "Provérbios 23", "pg": "", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 57/78", "wfc": false}, {"d": "2027-06-09", "df": "09/06", "m": 6, "day": 160, "p": "Provérbios", "l": "Provérbios 24", "pg": "", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 58/78", "wfc": false}, {"d": "2027-06-10", "df": "10/06", "m": 6, "day": 161, "p": "Provérbios", "l": "Provérbios 25", "pg": "", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 59/78", "wfc": false}, {"d": "2027-06-11", "df": "11/06", "m": 6, "day": 162, "p": "Provérbios", "l": "Provérbios 26", "pg": "", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 60/78", "wfc": false}, {"d": "2027-06-12", "df": "12/06", "m": 6, "day": 163, "p": "Provérbios", "l": "Provérbios 27", "pg": "", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 61/78", "wfc": false}, {"d": "2027-06-13", "df": "13/06", "m": 6, "day": 164, "p": "Provérbios", "l": "Provérbios 28", "pg": "", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 62/78", "wfc": false}, {"d": "2027-06-14", "df": "14/06", "m": 6, "day": 165, "p": "Provérbios", "l": "Provérbios 29", "pg": "", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 63/78", "wfc": false}, {"d": "2027-06-15", "df": "15/06", "m": 6, "day": 166, "p": "Provérbios", "l": "Provérbios 30", "pg": "", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 64/78", "wfc": false}, {"d": "2027-06-16", "df": "16/06", "m": 6, "day": 167, "p": "Provérbios", "l": "Provérbios 31", "pg": "", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 65/78", "wfc": false}, {"d": "2027-06-17", "df": "17/06", "m": 6, "day": 168, "p": "Novo Testamento", "l": "Mateus 1", "pg": "", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 66/78", "wfc": false}, {"d": "2027-06-18", "df": "18/06", "m": 6, "day": 169, "p": "Novo Testamento", "l": "Mateus 2", "pg": "", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 67/78", "wfc": false}, {"d": "2027-06-19", "df": "19/06", "m": 6, "day": 170, "p": "Novo Testamento", "l": "Mateus 3", "pg": "", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 68/78", "wfc": false}, {"d": "2027-06-20", "df": "20/06", "m": 6, "day": 171, "p": "Novo Testamento", "l": "Mateus 4", "pg": "", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 69/78", "wfc": false}, {"d": "2027-06-21", "df": "21/06", "m": 6, "day": 172, "p": "Novo Testamento", "l": "Mateus 5", "pg": "", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 70/78", "wfc": false}, {"d": "2027-06-22", "df": "22/06", "m": 6, "day": 173, "p": "Novo Testamento", "l": "Mateus 6", "pg": "", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 71/78", "wfc": false}, {"d": "2027-06-23", "df": "23/06", "m": 6, "day": 174, "p": "Novo Testamento", "l": "Mateus 7", "pg": "", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 72/78", "wfc": false}, {"d": "2027-06-24", "df": "24/06", "m": 6, "day": 175, "p": "Novo Testamento", "l": "Mateus 8", "pg": "", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 73/78", "wfc": false}, {"d": "2027-06-25", "df": "25/06", "m": 6, "day": 176, "p": "Novo Testamento", "l": "Mateus 9", "pg": "", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 74/78", "wfc": false}, {"d": "2027-06-26", "df": "26/06", "m": 6, "day": 177, "p": "Novo Testamento", "l": "Mateus 10", "pg": "", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 75/78", "wfc": false}, {"d": "2027-06-27", "df": "27/06", "m": 6, "day": 178, "p": "Novo Testamento", "l": "Mateus 11", "pg": "", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 76/78", "wfc": false}, {"d": "2027-06-28", "df": "28/06", "m": 6, "day": 179, "p": "Novo Testamento", "l": "Mateus 12", "pg": "", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 77/78", "wfc": false}, {"d": "2027-06-29", "df": "29/06", "m": 6, "day": 180, "p": "Novo Testamento", "l": "Mateus 13", "pg": "", "c": false, "wf": "Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia 78/78", "wfc": false}, {"d": "2027-06-30", "df": "30/06", "m": 6, "day": 181, "p": "Novo Testamento", "l": "Mateus 14", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 1/77", "wfc": false}, {"d": "2027-07-01", "df": "01/07", "m": 7, "day": 182, "p": "Novo Testamento", "l": "Mateus 15", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 2/77", "wfc": false}, {"d": "2027-07-02", "df": "02/07", "m": 7, "day": 183, "p": "Novo Testamento", "l": "Mateus 16", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 3/77", "wfc": false}, {"d": "2027-07-03", "df": "03/07", "m": 7, "day": 184, "p": "Novo Testamento", "l": "Mateus 17", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 4/77", "wfc": false}, {"d": "2027-07-04", "df": "04/07", "m": 7, "day": 185, "p": "Novo Testamento", "l": "Mateus 18", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 5/77", "wfc": false}, {"d": "2027-07-05", "df": "05/07", "m": 7, "day": 186, "p": "Novo Testamento", "l": "Mateus 19", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 6/77", "wfc": false}, {"d": "2027-07-06", "df": "06/07", "m": 7, "day": 187, "p": "Novo Testamento", "l": "Mateus 20", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 7/77", "wfc": false}, {"d": "2027-07-07", "df": "07/07", "m": 7, "day": 188, "p": "Novo Testamento", "l": "Mateus 21", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 8/77", "wfc": false}, {"d": "2027-07-08", "df": "08/07", "m": 7, "day": 189, "p": "Novo Testamento", "l": "Mateus 22", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 9/77", "wfc": false}, {"d": "2027-07-09", "df": "09/07", "m": 7, "day": 190, "p": "Novo Testamento", "l": "Mateus 23", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 10/77", "wfc": false}, {"d": "2027-07-10", "df": "10/07", "m": 7, "day": 191, "p": "Novo Testamento", "l": "Mateus 24", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 11/77", "wfc": false}, {"d": "2027-07-11", "df": "11/07", "m": 7, "day": 192, "p": "Novo Testamento", "l": "Mateus 25–26", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 12/77", "wfc": false}, {"d": "2027-07-12", "df": "12/07", "m": 7, "day": 193, "p": "Novo Testamento", "l": "Mateus 27–28", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 13/77", "wfc": false}, {"d": "2027-07-13", "df": "13/07", "m": 7, "day": 194, "p": "Novo Testamento", "l": "Marcos 1–2", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 14/77", "wfc": false}, {"d": "2027-07-14", "df": "14/07", "m": 7, "day": 195, "p": "Novo Testamento", "l": "Marcos 3–4", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 15/77", "wfc": false}, {"d": "2027-07-15", "df": "15/07", "m": 7, "day": 196, "p": "Novo Testamento", "l": "Marcos 5–7", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 16/77", "wfc": false}, {"d": "2027-07-16", "df": "16/07", "m": 7, "day": 197, "p": "Novo Testamento", "l": "Marcos 8–10", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 17/77", "wfc": false}, {"d": "2027-07-17", "df": "17/07", "m": 7, "day": 198, "p": "Novo Testamento", "l": "Marcos 11–12", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 18/77", "wfc": false}, {"d": "2027-07-18", "df": "18/07", "m": 7, "day": 199, "p": "Novo Testamento", "l": "Marcos 13–14", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 19/77", "wfc": false}, {"d": "2027-07-19", "df": "19/07", "m": 7, "day": 200, "p": "Novo Testamento", "l": "Marcos 15–16", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 20/77", "wfc": false}, {"d": "2027-07-20", "df": "20/07", "m": 7, "day": 201, "p": "Novo Testamento", "l": "Lucas 1", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 21/77", "wfc": false}, {"d": "2027-07-21", "df": "21/07", "m": 7, "day": 202, "p": "Novo Testamento", "l": "Lucas 2", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 22/77", "wfc": false}, {"d": "2027-07-22", "df": "22/07", "m": 7, "day": 203, "p": "Novo Testamento", "l": "Lucas 3", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 23/77", "wfc": false}, {"d": "2027-07-23", "df": "23/07", "m": 7, "day": 204, "p": "Novo Testamento", "l": "Lucas 4", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 24/77", "wfc": false}, {"d": "2027-07-24", "df": "24/07", "m": 7, "day": 205, "p": "Novo Testamento", "l": "Lucas 5", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 25/77", "wfc": false}, {"d": "2027-07-25", "df": "25/07", "m": 7, "day": 206, "p": "Novo Testamento", "l": "Lucas 6", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 26/77", "wfc": false}, {"d": "2027-07-26", "df": "26/07", "m": 7, "day": 207, "p": "Novo Testamento", "l": "Lucas 7", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 27/77", "wfc": false}, {"d": "2027-07-27", "df": "27/07", "m": 7, "day": 208, "p": "Novo Testamento", "l": "Lucas 8", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 28/77", "wfc": false}, {"d": "2027-07-28", "df": "28/07", "m": 7, "day": 209, "p": "Novo Testamento", "l": "Lucas 9", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 29/77", "wfc": false}, {"d": "2027-07-29", "df": "29/07", "m": 7, "day": 210, "p": "Novo Testamento", "l": "Lucas 10", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 30/77", "wfc": false}, {"d": "2027-07-30", "df": "30/07", "m": 7, "day": 211, "p": "Novo Testamento", "l": "Lucas 11", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 31/77", "wfc": false}, {"d": "2027-07-31", "df": "31/07", "m": 7, "day": 212, "p": "Novo Testamento", "l": "Lucas 12", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 32/77", "wfc": false}, {"d": "2027-08-01", "df": "01/08", "m": 8, "day": 213, "p": "Novo Testamento", "l": "Lucas 13", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 33/77", "wfc": false}, {"d": "2027-08-02", "df": "02/08", "m": 8, "day": 214, "p": "Novo Testamento", "l": "Lucas 14", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 34/77", "wfc": false}, {"d": "2027-08-03", "df": "03/08", "m": 8, "day": 215, "p": "Novo Testamento", "l": "Lucas 15", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 35/77", "wfc": false}, {"d": "2027-08-04", "df": "04/08", "m": 8, "day": 216, "p": "Novo Testamento", "l": "Lucas 16", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 36/77", "wfc": false}, {"d": "2027-08-05", "df": "05/08", "m": 8, "day": 217, "p": "Novo Testamento", "l": "Lucas 17", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 37/77", "wfc": false}, {"d": "2027-08-06", "df": "06/08", "m": 8, "day": 218, "p": "Novo Testamento", "l": "Lucas 18", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 38/77", "wfc": false}, {"d": "2027-08-07", "df": "07/08", "m": 8, "day": 219, "p": "Novo Testamento", "l": "Lucas 19", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 39/77", "wfc": false}, {"d": "2027-08-08", "df": "08/08", "m": 8, "day": 220, "p": "Novo Testamento", "l": "Lucas 20", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 40/77", "wfc": false}, {"d": "2027-08-09", "df": "09/08", "m": 8, "day": 221, "p": "Novo Testamento", "l": "Lucas 21", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 41/77", "wfc": false}, {"d": "2027-08-10", "df": "10/08", "m": 8, "day": 222, "p": "Novo Testamento", "l": "Lucas 22", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 42/77", "wfc": false}, {"d": "2027-08-11", "df": "11/08", "m": 8, "day": 223, "p": "Novo Testamento", "l": "Lucas 23", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 43/77", "wfc": false}, {"d": "2027-08-12", "df": "12/08", "m": 8, "day": 224, "p": "Novo Testamento", "l": "Lucas 24", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 44/77", "wfc": false}, {"d": "2027-08-13", "df": "13/08", "m": 8, "day": 225, "p": "Novo Testamento", "l": "João 1–3", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 45/77", "wfc": false}, {"d": "2027-08-14", "df": "14/08", "m": 8, "day": 226, "p": "Novo Testamento", "l": "João 4–5", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 46/77", "wfc": false}, {"d": "2027-08-15", "df": "15/08", "m": 8, "day": 227, "p": "Novo Testamento", "l": "João 6–8", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 47/77", "wfc": false}, {"d": "2027-08-16", "df": "16/08", "m": 8, "day": 228, "p": "Novo Testamento", "l": "João 9–11", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 48/77", "wfc": false}, {"d": "2027-08-17", "df": "17/08", "m": 8, "day": 229, "p": "Novo Testamento", "l": "João 12–13", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 49/77", "wfc": false}, {"d": "2027-08-18", "df": "18/08", "m": 8, "day": 230, "p": "Novo Testamento", "l": "João 14–15", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 50/77", "wfc": false}, {"d": "2027-08-19", "df": "19/08", "m": 8, "day": 231, "p": "Novo Testamento", "l": "João 16–17", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 51/77", "wfc": false}, {"d": "2027-08-20", "df": "20/08", "m": 8, "day": 232, "p": "Novo Testamento", "l": "João 18–19", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 52/77", "wfc": false}, {"d": "2027-08-21", "df": "21/08", "m": 8, "day": 233, "p": "Novo Testamento", "l": "João 20–21", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 53/77", "wfc": false}, {"d": "2027-08-22", "df": "22/08", "m": 8, "day": 234, "p": "Novo Testamento", "l": "Atos 1–2", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 54/77", "wfc": false}, {"d": "2027-08-23", "df": "23/08", "m": 8, "day": 235, "p": "Novo Testamento", "l": "Atos 3–4", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 55/77", "wfc": false}, {"d": "2027-08-24", "df": "24/08", "m": 8, "day": 236, "p": "Novo Testamento", "l": "Atos 5–6", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 56/77", "wfc": false}, {"d": "2027-08-25", "df": "25/08", "m": 8, "day": 237, "p": "Novo Testamento", "l": "Atos 7–8", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 57/77", "wfc": false}, {"d": "2027-08-26", "df": "26/08", "m": 8, "day": 238, "p": "Novo Testamento", "l": "Atos 9–10", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 58/77", "wfc": false}, {"d": "2027-08-27", "df": "27/08", "m": 8, "day": 239, "p": "Novo Testamento", "l": "Atos 11–12", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 59/77", "wfc": false}, {"d": "2027-08-28", "df": "28/08", "m": 8, "day": 240, "p": "Novo Testamento", "l": "Atos 13–14", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 60/77", "wfc": false}, {"d": "2027-08-29", "df": "29/08", "m": 8, "day": 241, "p": "Novo Testamento", "l": "Atos 15–16", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 61/77", "wfc": false}, {"d": "2027-08-30", "df": "30/08", "m": 8, "day": 242, "p": "Novo Testamento", "l": "Atos 17–18", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 62/77", "wfc": false}, {"d": "2027-08-31", "df": "31/08", "m": 8, "day": 243, "p": "Novo Testamento", "l": "Atos 19–20", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 63/77", "wfc": false}, {"d": "2027-09-01", "df": "01/09", "m": 9, "day": 244, "p": "Novo Testamento", "l": "Atos 21–22", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 64/77", "wfc": false}, {"d": "2027-09-02", "df": "02/09", "m": 9, "day": 245, "p": "Novo Testamento", "l": "Atos 23–24", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 65/77", "wfc": false}, {"d": "2027-09-03", "df": "03/09", "m": 9, "day": 246, "p": "Novo Testamento", "l": "Atos 25–26", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 66/77", "wfc": false}, {"d": "2027-09-04", "df": "04/09", "m": 9, "day": 247, "p": "Novo Testamento", "l": "Atos 27–28", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 67/77", "wfc": false}, {"d": "2027-09-05", "df": "05/09", "m": 9, "day": 248, "p": "Novo Testamento", "l": "Romanos 1–2", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 68/77", "wfc": false}, {"d": "2027-09-06", "df": "06/09", "m": 9, "day": 249, "p": "Novo Testamento", "l": "Romanos 3–4", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 69/77", "wfc": false}, {"d": "2027-09-07", "df": "07/09", "m": 9, "day": 250, "p": "Novo Testamento", "l": "Romanos 5–6", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 70/77", "wfc": false}, {"d": "2027-09-08", "df": "08/09", "m": 9, "day": 251, "p": "Novo Testamento", "l": "Romanos 7", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 71/77", "wfc": false}, {"d": "2027-09-09", "df": "09/09", "m": 9, "day": 252, "p": "Novo Testamento", "l": "Romanos 8", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 72/77", "wfc": false}, {"d": "2027-09-10", "df": "10/09", "m": 9, "day": 253, "p": "Novo Testamento", "l": "Romanos 9", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 73/77", "wfc": false}, {"d": "2027-09-11", "df": "11/09", "m": 9, "day": 254, "p": "Novo Testamento", "l": "Romanos 10", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 74/77", "wfc": false}, {"d": "2027-09-12", "df": "12/09", "m": 9, "day": 255, "p": "Novo Testamento", "l": "Romanos 11", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 75/77", "wfc": false}, {"d": "2027-09-13", "df": "13/09", "m": 9, "day": 256, "p": "Novo Testamento", "l": "Romanos 12", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 76/77", "wfc": false}, {"d": "2027-09-14", "df": "14/09", "m": 9, "day": 257, "p": "Novo Testamento", "l": "Romanos 13", "pg": "", "c": false, "wf": "Livro 3: O Monstro nos Vales (~6 págs.) - Dia 77/77", "wfc": false}, {"d": "2027-09-15", "df": "15/09", "m": 9, "day": 258, "p": "Novo Testamento", "l": "Romanos 14", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 1/77", "wfc": false}, {"d": "2027-09-16", "df": "16/09", "m": 9, "day": 259, "p": "Novo Testamento", "l": "Romanos 15–16", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 2/77", "wfc": false}, {"d": "2027-09-17", "df": "17/09", "m": 9, "day": 260, "p": "Novo Testamento", "l": "1 Coríntios 1–2", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 3/77", "wfc": false}, {"d": "2027-09-18", "df": "18/09", "m": 9, "day": 261, "p": "Novo Testamento", "l": "1 Coríntios 3–4", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 4/77", "wfc": false}, {"d": "2027-09-19", "df": "19/09", "m": 9, "day": 262, "p": "Novo Testamento", "l": "1 Coríntios 5–6", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 5/77", "wfc": false}, {"d": "2027-09-20", "df": "20/09", "m": 9, "day": 263, "p": "Novo Testamento", "l": "1 Coríntios 7–8", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 6/77", "wfc": false}, {"d": "2027-09-21", "df": "21/09", "m": 9, "day": 264, "p": "Novo Testamento", "l": "1 Coríntios 9–10", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 7/77", "wfc": false}, {"d": "2027-09-22", "df": "22/09", "m": 9, "day": 265, "p": "Novo Testamento", "l": "1 Coríntios 11–12", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 8/77", "wfc": false}, {"d": "2027-09-23", "df": "23/09", "m": 9, "day": 266, "p": "Novo Testamento", "l": "1 Coríntios 13–14", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 9/77", "wfc": false}, {"d": "2027-09-24", "df": "24/09", "m": 9, "day": 267, "p": "Novo Testamento", "l": "1 Coríntios 15–16", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 10/77", "wfc": false}, {"d": "2027-09-25", "df": "25/09", "m": 9, "day": 268, "p": "Novo Testamento", "l": "2 Coríntios 1–2", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 11/77", "wfc": false}, {"d": "2027-09-26", "df": "26/09", "m": 9, "day": 269, "p": "Novo Testamento", "l": "2 Coríntios 3–4", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 12/77", "wfc": false}, {"d": "2027-09-27", "df": "27/09", "m": 9, "day": 270, "p": "Novo Testamento", "l": "2 Coríntios 5–6", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 13/77", "wfc": false}, {"d": "2027-09-28", "df": "28/09", "m": 9, "day": 271, "p": "Novo Testamento", "l": "2 Coríntios 7–8", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 14/77", "wfc": false}, {"d": "2027-09-29", "df": "29/09", "m": 9, "day": 272, "p": "Novo Testamento", "l": "2 Coríntios 9–10", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 15/77", "wfc": false}, {"d": "2027-09-30", "df": "30/09", "m": 9, "day": 273, "p": "Novo Testamento", "l": "2 Coríntios 11–13", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 16/77", "wfc": false}, {"d": "2027-10-01", "df": "01/10", "m": 10, "day": 274, "p": "Novo Testamento", "l": "Gálatas 1–2", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 17/77", "wfc": false}, {"d": "2027-10-02", "df": "02/10", "m": 10, "day": 275, "p": "Novo Testamento", "l": "Gálatas 3–4", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 18/77", "wfc": false}, {"d": "2027-10-03", "df": "03/10", "m": 10, "day": 276, "p": "Novo Testamento", "l": "Gálatas 5–6", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 19/77", "wfc": false}, {"d": "2027-10-04", "df": "04/10", "m": 10, "day": 277, "p": "Novo Testamento", "l": "Efésios 1–2", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 20/77", "wfc": false}, {"d": "2027-10-05", "df": "05/10", "m": 10, "day": 278, "p": "Novo Testamento", "l": "Efésios 3–4", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 21/77", "wfc": false}, {"d": "2027-10-06", "df": "06/10", "m": 10, "day": 279, "p": "Novo Testamento", "l": "Efésios 5–6", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 22/77", "wfc": false}, {"d": "2027-10-07", "df": "07/10", "m": 10, "day": 280, "p": "Novo Testamento", "l": "Filipenses 1", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 23/77", "wfc": false}, {"d": "2027-10-08", "df": "08/10", "m": 10, "day": 281, "p": "Novo Testamento", "l": "Filipenses 2", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 24/77", "wfc": false}, {"d": "2027-10-09", "df": "09/10", "m": 10, "day": 282, "p": "Novo Testamento", "l": "Filipenses 3", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 25/77", "wfc": false}, {"d": "2027-10-10", "df": "10/10", "m": 10, "day": 283, "p": "Novo Testamento", "l": "Filipenses 4", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 26/77", "wfc": false}, {"d": "2027-10-11", "df": "11/10", "m": 10, "day": 284, "p": "Novo Testamento", "l": "Colossenses 1", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 27/77", "wfc": false}, {"d": "2027-10-12", "df": "12/10", "m": 10, "day": 285, "p": "Novo Testamento", "l": "Colossenses 2", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 28/77", "wfc": false}, {"d": "2027-10-13", "df": "13/10", "m": 10, "day": 286, "p": "Novo Testamento", "l": "Colossenses 3", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 29/77", "wfc": false}, {"d": "2027-10-14", "df": "14/10", "m": 10, "day": 287, "p": "Novo Testamento", "l": "Colossenses 4", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 30/77", "wfc": false}, {"d": "2027-10-15", "df": "15/10", "m": 10, "day": 288, "p": "Novo Testamento", "l": "1 Tessalonicenses 1", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 31/77", "wfc": false}, {"d": "2027-10-16", "df": "16/10", "m": 10, "day": 289, "p": "Novo Testamento", "l": "1 Tessalonicenses 2", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 32/77", "wfc": false}, {"d": "2027-10-17", "df": "17/10", "m": 10, "day": 290, "p": "Novo Testamento", "l": "1 Tessalonicenses 3–4", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 33/77", "wfc": false}, {"d": "2027-10-18", "df": "18/10", "m": 10, "day": 291, "p": "Novo Testamento", "l": "1 Tessalonicenses 5; 2 Tessalonicenses 1", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 34/77", "wfc": false}, {"d": "2027-10-19", "df": "19/10", "m": 10, "day": 292, "p": "Novo Testamento", "l": "2 Tessalonicenses 2–3", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 35/77", "wfc": false}, {"d": "2027-10-20", "df": "20/10", "m": 10, "day": 293, "p": "Novo Testamento", "l": "1 Timóteo 1–2", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 36/77", "wfc": false}, {"d": "2027-10-21", "df": "21/10", "m": 10, "day": 294, "p": "Novo Testamento", "l": "1 Timóteo 3–4", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 37/77", "wfc": false}, {"d": "2027-10-22", "df": "22/10", "m": 10, "day": 295, "p": "Novo Testamento", "l": "1 Timóteo 5–6", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 38/77", "wfc": false}, {"d": "2027-10-23", "df": "23/10", "m": 10, "day": 296, "p": "Novo Testamento", "l": "2 Timóteo 1–2", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 39/77", "wfc": false}, {"d": "2027-10-24", "df": "24/10", "m": 10, "day": 297, "p": "Novo Testamento", "l": "2 Timóteo 3–4", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 40/77", "wfc": false}, {"d": "2027-10-25", "df": "25/10", "m": 10, "day": 298, "p": "Novo Testamento", "l": "Tito 1–3", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 41/77", "wfc": false}, {"d": "2027-10-26", "df": "26/10", "m": 10, "day": 299, "p": "Novo Testamento", "l": "Filemom 1; Hebreus 1", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 42/77", "wfc": false}, {"d": "2027-10-27", "df": "27/10", "m": 10, "day": 300, "p": "Novo Testamento", "l": "Hebreus 2–3", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 43/77", "wfc": false}, {"d": "2027-10-28", "df": "28/10", "m": 10, "day": 301, "p": "Novo Testamento", "l": "Hebreus 4–5", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 44/77", "wfc": false}, {"d": "2027-10-29", "df": "29/10", "m": 10, "day": 302, "p": "Novo Testamento", "l": "Hebreus 6–7", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 45/77", "wfc": false}, {"d": "2027-10-30", "df": "30/10", "m": 10, "day": 303, "p": "Novo Testamento", "l": "Hebreus 8–9", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 46/77", "wfc": false}, {"d": "2027-10-31", "df": "31/10", "m": 10, "day": 304, "p": "Novo Testamento", "l": "Hebreus 10–11", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 47/77", "wfc": false}, {"d": "2027-11-01", "df": "01/11", "m": 11, "day": 305, "p": "Novo Testamento", "l": "Hebreus 12–13", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 48/77", "wfc": false}, {"d": "2027-11-02", "df": "02/11", "m": 11, "day": 306, "p": "Novo Testamento", "l": "Tiago 1", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 49/77", "wfc": false}, {"d": "2027-11-03", "df": "03/11", "m": 11, "day": 307, "p": "Novo Testamento", "l": "Tiago 2", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 50/77", "wfc": false}, {"d": "2027-11-04", "df": "04/11", "m": 11, "day": 308, "p": "Novo Testamento", "l": "Tiago 3", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 51/77", "wfc": false}, {"d": "2027-11-05", "df": "05/11", "m": 11, "day": 309, "p": "Novo Testamento", "l": "Tiago 4", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 52/77", "wfc": false}, {"d": "2027-11-06", "df": "06/11", "m": 11, "day": 310, "p": "Novo Testamento", "l": "Tiago 5", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 53/77", "wfc": false}, {"d": "2027-11-07", "df": "07/11", "m": 11, "day": 311, "p": "Novo Testamento", "l": "1 Pedro 1", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 54/77", "wfc": false}, {"d": "2027-11-08", "df": "08/11", "m": 11, "day": 312, "p": "Novo Testamento", "l": "1 Pedro 2", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 55/77", "wfc": false}, {"d": "2027-11-09", "df": "09/11", "m": 11, "day": 313, "p": "Novo Testamento", "l": "1 Pedro 3", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 56/77", "wfc": false}, {"d": "2027-11-10", "df": "10/11", "m": 11, "day": 314, "p": "Novo Testamento", "l": "1 Pedro 4", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 57/77", "wfc": false}, {"d": "2027-11-11", "df": "11/11", "m": 11, "day": 315, "p": "Novo Testamento", "l": "1 Pedro 5", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 58/77", "wfc": false}, {"d": "2027-11-12", "df": "12/11", "m": 11, "day": 316, "p": "Novo Testamento", "l": "2 Pedro 1", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 59/77", "wfc": false}, {"d": "2027-11-13", "df": "13/11", "m": 11, "day": 317, "p": "Novo Testamento", "l": "2 Pedro 2", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 60/77", "wfc": false}, {"d": "2027-11-14", "df": "14/11", "m": 11, "day": 318, "p": "Novo Testamento", "l": "2 Pedro 3", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 61/77", "wfc": false}, {"d": "2027-11-15", "df": "15/11", "m": 11, "day": 319, "p": "Novo Testamento", "l": "1 João 1–2", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 62/77", "wfc": false}, {"d": "2027-11-16", "df": "16/11", "m": 11, "day": 320, "p": "Novo Testamento", "l": "1 João 3–5", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 63/77", "wfc": false}, {"d": "2027-11-17", "df": "17/11", "m": 11, "day": 321, "p": "Novo Testamento", "l": "2 João 1; 3 João 1; Judas 1", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 64/77", "wfc": false}, {"d": "2027-11-18", "df": "18/11", "m": 11, "day": 322, "p": "Novo Testamento", "l": "Apocalipse 1–2", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 65/77", "wfc": false}, {"d": "2027-11-19", "df": "19/11", "m": 11, "day": 323, "p": "Novo Testamento", "l": "Apocalipse 3–4", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 66/77", "wfc": false}, {"d": "2027-11-20", "df": "20/11", "m": 11, "day": 324, "p": "Novo Testamento", "l": "Apocalipse 5–6", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 67/77", "wfc": false}, {"d": "2027-11-21", "df": "21/11", "m": 11, "day": 325, "p": "Novo Testamento", "l": "Apocalipse 7–8", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 68/77", "wfc": false}, {"d": "2027-11-22", "df": "22/11", "m": 11, "day": 326, "p": "Novo Testamento", "l": "Apocalipse 9–10", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 69/77", "wfc": false}, {"d": "2027-11-23", "df": "23/11", "m": 11, "day": 327, "p": "Novo Testamento", "l": "Apocalipse 11–12", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 70/77", "wfc": false}, {"d": "2027-11-24", "df": "24/11", "m": 11, "day": 328, "p": "Novo Testamento", "l": "Apocalipse 13–14", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 71/77", "wfc": false}, {"d": "2027-11-25", "df": "25/11", "m": 11, "day": 329, "p": "Novo Testamento", "l": "Apocalipse 15–16", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 72/77", "wfc": false}, {"d": "2027-11-26", "df": "26/11", "m": 11, "day": 330, "p": "Novo Testamento", "l": "Apocalipse 17–18", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 73/77", "wfc": false}, {"d": "2027-11-27", "df": "27/11", "m": 11, "day": 331, "p": "Novo Testamento", "l": "Apocalipse 19", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 74/77", "wfc": false}, {"d": "2027-11-28", "df": "28/11", "m": 11, "day": 332, "p": "Novo Testamento", "l": "Apocalipse 20", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 75/77", "wfc": false}, {"d": "2027-11-29", "df": "29/11", "m": 11, "day": 333, "p": "Novo Testamento", "l": "Apocalipse 21", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 76/77", "wfc": false}, {"d": "2027-11-30", "df": "30/11", "m": 11, "day": 334, "p": "Novo Testamento", "l": "Apocalipse 22", "pg": "", "c": false, "wf": "Livro 4: O Guardião e o Corvo (~7 págs.) - Dia 77/77", "wfc": false}];
+    const STORAGE_KEY = 'plano_leitura_2027_state_v1';
+
+    function defaultState() {
+      const doneBible = {};
+      const doneWf = {};
+      RAW_DATA.forEach(r => {
+        if (r.c) doneBible[r.d] = true;
+        if (r.wfc) doneWf[r.d] = true;
+      });
+      return { doneBible, doneWf, notes: {} };
     }
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return getDefaultState();
-        const parsed = JSON.parse(raw);
-        return {
-          bibleDone: parsed.bibleDone || { 1: true },
-          wingDone: parsed.wingDone || {},
-          notes: parsed.notes || {}
-        };
-      } catch (e) {
-        return getDefaultState();
-      }
-    }
-
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return JSON.parse(saved);
       } catch (e) {}
+      return defaultState();
     }
 
     let state = loadState();
-    let currentTab = 'hoje';
-    let selectedMonth = 1;
-    let selectedStatus = 'all';
-    let searchQuery = '';
+    let currentIndex = 0;
 
-    // Determinar o dia inicial ("Hoje" dentro do intervalo 2027, senão Dia 1)
-    function getTodayDayIndex() {
+    // Abre automaticamente no dia de hoje se estiver dentro de 2027-01-01 a 2027-11-30
+    (function initToday() {
       const now = new Date();
-      const start = new Date(2027, 0, 1);
-      const diff = Math.floor((now - start) / (1000 * 60 * 60 * 24)) + 1;
-      if (diff >= 1 && diff <= PLAN_DAYS.length) return diff;
-      return 1;
+      const iso = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+      const idx = RAW_DATA.findIndex(r => r.d === iso);
+      if (idx >= 0) currentIndex = idx;
+    })();
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    let activeDay = getTodayDayIndex();
-
-    // Toast helper
-    let toastTimer;
     function showToast(msg) {
-      const el = document.getElementById('app-toast');
+      const el = document.getElementById('toast');
       el.textContent = msg;
-      el.classList.remove('opacity-0');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add('opacity-0'), 2200);
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 1800);
     }
 
-    // Confete discreto em Canvas
-    function launchConfetti() {
-      const canvas = document.getElementById('confetti-canvas');
-      const ctx = canvas.getContext('2d');
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      const colors = ['#1B365D', '#0D9488', '#F59E0B', '#38BDF8', '#10B981'];
-      const particles = Array.from({ length: 38 }, () => ({
-        x: canvas.width * (0.2 + Math.random() * 0.6),
-        y: canvas.height * 0.35,
-        vx: (Math.random() - 0.5) * 6,
-        vy: -(Math.random() * 6 + 3),
-        size: Math.random() * 6 + 4,
-        color: colors[Math.floor(Math.random() * colors.length)],
-        life: 60 + Math.random() * 30
-      }));
-      let frame = 0;
-      function draw() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        let alive = false;
-        for (const p of particles) {
-          if (p.life <= 0) continue;
-          alive = true;
-          p.x += p.vx;
-          p.y += p.vy;
-          p.vy += 0.18;
-          p.life--;
-          ctx.globalAlpha = Math.max(0, p.life / 80);
-          ctx.fillStyle = p.color;
-          ctx.fillRect(p.x, p.y, p.size, p.size);
-        }
-        frame++;
-        if (alive && frame < 110) requestAnimationFrame(draw);
-        else ctx.clearRect(0, 0, canvas.width, canvas.height);
-      }
-      requestAnimationFrame(draw);
-    }
+    function renderToday() {
+      const r = RAW_DATA[currentIndex];
+      document.getElementById('today-date').textContent = r.df + '/2027';
+      document.getElementById('today-meta').textContent = `Dia ${r.day} de ${RAW_DATA.length}`;
+      document.getElementById('prev-day').disabled = currentIndex === 0;
+      document.getElementById('next-day').disabled = currentIndex === RAW_DATA.length - 1;
 
-    function isDayComplete(item) {
-      const b = !!state.bibleDone[item.day];
-      const w = item.wing ? !!state.wingDone[item.day] : true;
-      return b && w;
-    }
+      const wrap = document.getElementById('today-cards');
+      const bibleDone = !!state.doneBible[r.d];
+      let html = `
+        <div class="reading-item ${bibleDone ? 'done' : ''}" data-kind="bible" data-date="${r.d}">
+          <div class="check-circle">${bibleDone ? '✓' : ''}</div>
+          <div>
+            <span class="badge">${r.p}</span>
+            <div class="reading-title">${r.l}</div>
+            ${r.pg ? `<div class="reading-sub">Págs. ${r.pg}</div>` : ''}
+          </div>
+        </div>
+      `;
 
-    function updateHeaderProgress() {
-      const bibleCount = PLAN_DAYS.filter(d => state.bibleDone[d.day]).length;
-      const wingCount = PLAN_DAYS.filter(d => d.wing && state.wingDone[d.day]).length;
-      const totalDone = bibleCount + wingCount;
-      const pct = Math.round((totalDone / 644) * 100);
-      document.getElementById('header-progress-label').textContent = `${totalDone} de 644 leituras concluídas`;
-      document.getElementById('header-progress-pct').textContent = `${pct}%`;
-      document.getElementById('header-progress-bar').style.width = `${pct}%`;
-    }
-
-    // ==================== RENDER: ABA HOJE ====================
-    function renderHoje() {
-      const item = PLAN_DAYS[activeDay - 1];
-      document.getElementById('today-date-label').textContent = item.dateStr;
-      document.getElementById('today-day-badge').textContent = `Dia ${item.day} de 334`;
-      document.getElementById('today-bible-part').textContent = item.part;
-      document.getElementById('today-bible-title').textContent = item.bible;
-      document.getElementById('today-bible-page').textContent = item.page ? `Página ${item.page}` : 'Sem página específica';
-
-      // Botão Leitura Bíblica
-      const bDone = !!state.bibleDone[item.day];
-      const bBtn = document.getElementById('btn-toggle-bible');
-      const bIcon = document.getElementById('btn-toggle-bible-icon');
-      const bText = document.getElementById('btn-toggle-bible-text');
-      if (bDone) {
-        bBtn.className = 'w-full py-3.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition active:scale-[0.98] border-2 bg-navy text-white border-navy';
-        bIcon.innerHTML = '✓';
-        bText.textContent = 'Leitura Bíblica Concluída';
-      } else {
-        bBtn.className = 'w-full py-3.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition active:scale-[0.98] border-2 bg-blue-50 text-navy border-navy/20 hover:bg-blue-100';
-        bIcon.innerHTML = '☐';
-        bText.textContent = 'Marcar Leitura Bíblica';
+      if (r.wf) {
+        const wfDone = !!state.doneWf[r.d];
+        html += `
+          <div class="reading-item ${wfDone ? 'done' : ''}" data-kind="wf" data-date="${r.d}">
+            <div class="check-circle">${wfDone ? '✓' : ''}</div>
+            <div>
+              <span class="badge wf">Saga Wingfeather</span>
+              <div class="reading-title">${r.wf}</div>
+            </div>
+          </div>
+        `;
       }
 
-      // Saga Wingfeather
-      const wCard = document.getElementById('today-wing-card');
-      const wEmpty = document.getElementById('today-wing-empty');
-      if (item.wing) {
-        wCard.classList.remove('hidden');
-        wEmpty.classList.add('hidden');
-        document.getElementById('today-wing-book').textContent = item.wing.book;
-        document.getElementById('today-wing-title').textContent = item.wing.short;
-        document.getElementById('today-wing-sub').textContent = 'Saga Wingfeather';
-        const wDone = !!state.wingDone[item.day];
-        const wBtn = document.getElementById('btn-toggle-wing');
-        const wIcon = document.getElementById('btn-toggle-wing-icon');
-        const wText = document.getElementById('btn-toggle-wing-text');
-        if (wDone) {
-          wBtn.className = 'w-full py-3.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition active:scale-[0.98] border-2 bg-wing text-white border-wing';
-          wIcon.innerHTML = '✓';
-          wText.textContent = 'Wingfeather Concluído';
-        } else {
-          wBtn.className = 'w-full py-3.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition active:scale-[0.98] border-2 bg-teal-50 text-wing border-wing/25 hover:bg-teal-100';
-          wIcon.innerHTML = '☐';
-          wText.textContent = 'Marcar Saga Wingfeather';
-        }
-      } else {
-        wCard.classList.add('hidden');
-        wEmpty.classList.remove('hidden');
-      }
-
-      // Celebração do dia
-      const cel = document.getElementById('today-celebration');
-      if (isDayComplete(item)) cel.classList.remove('hidden');
-      else cel.classList.add('hidden');
-
-      // Anotações
-      const noteEl = document.getElementById('today-note');
-      noteEl.value = state.notes[item.day] || '';
-      document.getElementById('btn-prev-day').disabled = activeDay <= 1;
-      document.getElementById('btn-next-day').disabled = activeDay >= PLAN_DAYS.length;
-    }
-
-    // ==================== RENDER: ABA PLANO ====================
-    function renderMonthChips() {
-      const container = document.getElementById('month-chips');
-      container.innerHTML = MONTHS.map(m => {
-        const active = m.id === selectedMonth;
-        return `<button data-month="${m.id}" class="month-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition ${
-          active ? 'bg-navy text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
-        }">${m.name}</button>`;
-      }).join('');
-      container.querySelectorAll('.month-chip').forEach(btn => {
-        btn.addEventListener('click', () => {
-          selectedMonth = Number(btn.dataset.month);
-          renderMonthChips();
-          renderPlanList();
+      wrap.innerHTML = html;
+      wrap.querySelectorAll('.reading-item').forEach(item => {
+        item.addEventListener('click', () => {
+          const kind = item.dataset.kind;
+          const date = item.dataset.date;
+          if (kind === 'bible') {
+            state.doneBible[date] = !state.doneBible[date];
+          } else {
+            state.doneWf[date] = !state.doneWf[date];
+          }
+          saveState();
+          renderToday();
+          renderProgress();
+          const allDone = !!state.doneBible[date] && (!r.wf || !!state.doneWf[date]);
+          showToast(allDone ? '🎉 Dia concluído!' : 'Progresso salvo!');
         });
       });
+
+      document.getElementById('day-note').value = state.notes[r.d] || '';
     }
 
-    function renderPlanList() {
-      const q = searchQuery.trim().toLowerCase();
-      const filtered = PLAN_DAYS.filter(item => {
-        if (!q && item.month !== selectedMonth) return false;
+    function renderPlan() {
+      const m = document.getElementById('filter-month').value;
+      const st = document.getElementById('filter-status').value;
+      const q = document.getElementById('filter-search').value.trim().toLowerCase();
+
+      const filtered = RAW_DATA.filter(r => {
+        if (m !== 'all' && String(r.m) !== m) return false;
+        const done = !!state.doneBible[r.d] && (!r.wf || !!state.doneWf[r.d]);
+        if (st === 'done' && !done) return false;
+        if (st === 'pending' && done) return false;
         if (q) {
-          const hay = `${item.dateStr} dia ${item.day} ${item.part} ${item.bible} ${item.wing ? item.wing.text : ''}`.toLowerCase();
+          const hay = (r.df + ' ' + r.p + ' ' + r.l + ' ' + r.wf).toLowerCase();
           if (!hay.includes(q)) return false;
         }
-        const done = isDayComplete(item);
-        if (selectedStatus === 'pending' && done) return false;
-        if (selectedStatus === 'done' && !done) return false;
         return true;
       });
 
-      document.getElementById('plan-count-label').textContent = `Exibindo ${filtered.length} ${filtered.length === 1 ? 'dia' : 'dias'}`;
-      const listEl = document.getElementById('plan-list');
+      const list = document.getElementById('plan-list');
       if (!filtered.length) {
-        listEl.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-sm text-slate-400 border border-slate-100">Nenhuma leitura encontrada para esse filtro.</div>`;
+        list.innerHTML = '<div style="padding:18px;text-align:center;color:var(--muted);font-size:0.88rem;">Nenhum dia encontrado.</div>';
         return;
       }
 
-      listEl.innerHTML = filtered.map(item => {
-        const bDone = !!state.bibleDone[item.day];
-        const wDone = item.wing ? !!state.wingDone[item.day] : false;
-        const allDone = isDayComplete(item);
+      list.innerHTML = filtered.map(r => {
+        const b = !!state.doneBible[r.d];
+        const w = !r.wf || !!state.doneWf[r.d];
+        const mark = (b && w) ? '☑' : ((b || (r.wf && state.doneWf[r.d])) ? '◐' : '☐');
         return `
-          <div class="bg-white rounded-2xl p-3.5 shadow-sm border transition ${allDone ? 'border-emerald-200 bg-emerald-50/30' : 'border-slate-100'} space-y-2.5">
-            <div class="flex items-start gap-3">
-              <button data-bible-day="${item.day}" class="toggle-bible-list w-7 h-7 mt-0.5 rounded-lg border-2 flex items-center justify-center shrink-0 transition active:scale-90 ${
-                bDone ? 'bg-navy border-navy text-white' : 'border-navy/40 bg-white text-transparent'
-              }" aria-label="Marcar leitura bíblica dia ${item.day}">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-              </button>
-              <div class="flex-1 min-w-0">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-[11px] font-bold text-slateBlue">${item.shortDate} • Dia ${item.day}</span>
-                  ${item.page ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">pág. ${item.page}</span>` : ''}
-                </div>
-                <p class="text-[10px] font-semibold uppercase tracking-wide text-slate-400 mt-0.5">${item.part}</p>
-                <p class="text-sm font-bold leading-snug ${bDone ? 'text-slate-400 line-through' : 'text-navy'}">${item.bible}</p>
+          <div class="plan-row" data-day="${r.day}">
+            <div class="info">
+              <div class="row-top">
+                <span class="row-date">${r.df}</span>
+                <span class="badge" style="margin:0;">${r.p}</span>
               </div>
+              <div class="row-text">${r.l}</div>
             </div>
-            ${item.wing ? `
-              <div class="pt-2 border-t border-slate-100 flex items-center gap-3">
-                <button data-wing-day="${item.day}" class="toggle-wing-list w-7 h-7 rounded-lg border-2 flex items-center justify-center shrink-0 transition active:scale-90 ${
-                  wDone ? 'bg-wing border-wing text-white' : 'border-wing/40 bg-white text-transparent'
-                }" aria-label="Marcar Wingfeather dia ${item.day}">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                </button>
-                <div class="flex-1 min-w-0">
-                  <p class="text-xs font-semibold leading-snug ${wDone ? 'text-slate-400 line-through' : 'text-wing'}">${item.wing.book}</p>
-                  <p class="text-[11px] text-slate-500">${item.wing.short}</p>
-                </div>
-              </div>
-            ` : ''}
+            <div class="status-dot">${mark}</div>
           </div>
         `;
       }).join('');
 
-      listEl.querySelectorAll('.toggle-bible-list').forEach(btn => {
-        btn.addEventListener('click', () => toggleBible(Number(btn.dataset.bibleDay), btn));
-      });
-      listEl.querySelectorAll('.toggle-wing-list').forEach(btn => {
-        btn.addEventListener('click', () => toggleWing(Number(btn.dataset.wingDay), btn));
+      list.querySelectorAll('.plan-row').forEach(row => {
+        row.addEventListener('click', () => {
+          currentIndex = Number(row.dataset.day) - 1;
+          switchTab('today');
+          renderToday();
+        });
       });
     }
 
-    // ==================== RENDER: ABA PROGRESSO ====================
     function renderProgress() {
-      const bibleDone = PLAN_DAYS.filter(d => state.bibleDone[d.day]).length;
-      const wingDone = PLAN_DAYS.filter(d => d.wing && state.wingDone[d.day]).length;
-      const totalDone = bibleDone + wingDone;
-      const totalPending = 644 - totalDone;
-      const totalPct = Math.round((totalDone / 644) * 100);
-      const biblePct = Math.round((bibleDone / 334) * 100);
-      const wingPct = Math.round((wingDone / 310) * 100);
+      const totalBible = RAW_DATA.length;
+      const totalWf = RAW_DATA.filter(r => r.wf).length;
+      const doneBible = RAW_DATA.filter(r => state.doneBible[r.d]).length;
+      const doneWf = RAW_DATA.filter(r => r.wf && state.doneWf[r.d]).length;
 
-      document.getElementById('kpi-pct').textContent = `${totalPct}%`;
-      document.getElementById('kpi-done-sub').textContent = `${totalDone} concluídas`;
-      document.getElementById('kpi-done').textContent = totalDone;
-      document.getElementById('kpi-pending').textContent = totalPending;
+      const totalAll = totalBible + totalWf;
+      const doneAll = doneBible + doneWf;
+      const pctAll = totalAll ? Math.round((doneAll / totalAll) * 100) : 0;
 
-      document.getElementById('comp-bible-label').textContent = `${bibleDone} / 334 (${biblePct}%)`;
-      document.getElementById('comp-bible-bar').style.width = `${biblePct}%`;
-      document.getElementById('comp-wing-label').textContent = `${wingDone} / 310 (${wingPct}%)`;
-      document.getElementById('comp-wing-bar').style.width = `${wingPct}%`;
+      document.getElementById('stat-total-pct').textContent = pctAll + '%';
+      document.getElementById('stat-total-cnt').textContent = `${doneAll}/${totalAll}`;
+      document.getElementById('stat-bible-cnt').textContent = `${doneBible}/${totalBible}`;
+      document.getElementById('stat-wf-cnt').textContent = `${doneWf}/${totalWf}`;
+      document.getElementById('bar-overall').style.width = pctAll + '%';
 
-      // 8 frentes
-      const bookGroups = [
-        { label: 'Histórias Bíblicas de Jesus', color: 'bg-navy', items: PLAN_DAYS.filter(d => d.part === 'Histórias Bíblicas de Jesus'), type: 'bible' },
-        { label: 'Descobrindo Jesus nos Salmos', color: 'bg-slateBlue', items: PLAN_DAYS.filter(d => d.part === 'Descobrindo Jesus nos Salmos'), type: 'bible' },
-        { label: 'Provérbios', color: 'bg-navy', items: PLAN_DAYS.filter(d => d.part === 'Provérbios'), type: 'bible' },
-        { label: 'Novo Testamento', color: 'bg-slateBlue', items: PLAN_DAYS.filter(d => d.part === 'Novo Testamento'), type: 'bible' },
-        { label: 'Livro 1: À Beira do Mar de Escuridão', color: 'bg-wing', items: PLAN_DAYS.filter(d => d.wing && d.wing.book.startsWith('Livro 1')), type: 'wing' },
-        { label: 'Livro 2: Norte! Ou Seja Comido', color: 'bg-wing', items: PLAN_DAYS.filter(d => d.wing && d.wing.book.startsWith('Livro 2')), type: 'wing' },
-        { label: 'Livro 3: O Monstro nos Vales', color: 'bg-wing', items: PLAN_DAYS.filter(d => d.wing && d.wing.book.startsWith('Livro 3')), type: 'wing' },
-        { label: 'Livro 4: O Guardião e o Corvo', color: 'bg-wing', items: PLAN_DAYS.filter(d => d.wing && d.wing.book.startsWith('Livro 4')), type: 'wing' }
+      const parts = [
+        { name: 'Histórias Bíblicas de Jesus', filter: r => r.p === 'Histórias Bíblicas de Jesus', isWf: false },
+        { name: 'Descobrindo Jesus nos Salmos', filter: r => r.p === 'Descobrindo Jesus nos Salmos', isWf: false },
+        { name: 'Provérbios', filter: r => r.p === 'Provérbios', isWf: false },
+        { name: 'Novo Testamento', filter: r => r.p === 'Novo Testamento', isWf: false },
+        { name: 'Saga Wingfeather', filter: r => !!r.wf, isWf: true }
       ];
 
-      document.getElementById('progress-books').innerHTML = bookGroups.map(g => {
-        const done = g.items.filter(d => g.type === 'bible' ? state.bibleDone[d.day] : state.wingDone[d.day]).length;
-        const total = g.items.length;
-        const pct = total ? Math.round((done / total) * 100) : 0;
+      document.getElementById('part-bars').innerHTML = parts.map(pt => {
+        const items = RAW_DATA.filter(pt.filter);
+        const done = items.filter(r => pt.isWf ? state.doneWf[r.d] : state.doneBible[r.d]).length;
+        const pct = items.length ? Math.round((done / items.length) * 100) : 0;
         return `
-          <div>
-            <div class="flex justify-between text-xs mb-1 gap-2">
-              <span class="font-semibold text-slate-700 truncate">${g.label}</span>
-              <span class="font-bold text-slate-600 shrink-0">${done}/${total} (${pct}%)</span>
+          <div style="margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;font-size:0.78rem;font-weight:600;">
+              <span>${pt.name}</span>
+              <span style="color:var(--muted);">${done}/${items.length} (${pct}%)</span>
             </div>
-            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-              <div class="h-full ${g.color} rounded-full transition-all duration-500" style="width:${pct}%"></div>
+            <div class="progress-bar-wrap" style="height:8px;margin-top:4px;">
+              <div class="progress-bar-fill" style="width:${pct}%;"></div>
             </div>
           </div>
         `;
       }).join('');
-
-      // Mensal
-      document.getElementById('progress-months').innerHTML = MONTHS.map(m => {
-        const mDays = PLAN_DAYS.filter(d => d.month === m.id);
-        const mTotal = mDays.reduce((acc, d) => acc + 1 + (d.wing ? 1 : 0), 0);
-        const mDone = mDays.reduce((acc, d) => acc + (state.bibleDone[d.day] ? 1 : 0) + (d.wing && state.wingDone[d.day] ? 1 : 0), 0);
-        const pct = mTotal ? Math.round((mDone / mTotal) * 100) : 0;
-        return `
-          <div class="flex items-center gap-2.5">
-            <span class="w-8 text-xs font-bold text-navy">${m.name}</span>
-            <div class="flex-1 h-2.5 bg-slate-100 rounded-full overflow-hidden">
-              <div class="h-full bg-gradient-to-r from-navy to-wing rounded-full transition-all duration-500" style="width:${pct}%"></div>
-            </div>
-            <span class="w-16 text-right text-[11px] font-semibold text-slate-600">${mDone}/${mTotal}</span>
-          </div>
-        `;
-      }).join('');
-    }
-
-    // ==================== AÇÕES ====================
-    function toggleBible(dayNum, el) {
-      const wasComplete = isDayComplete(PLAN_DAYS[dayNum - 1]);
-      state.bibleDone[dayNum] = !state.bibleDone[dayNum];
-      saveState();
-      if (el) {
-        el.classList.add('animate-pop');
-        setTimeout(() => el.classList.remove('animate-pop'), 300);
-      }
-      if (!wasComplete && isDayComplete(PLAN_DAYS[dayNum - 1])) {
-        launchConfetti();
-        showToast('Dia concluído! Parabéns!');
-      }
-      refreshAll();
-    }
-
-    function toggleWing(dayNum, el) {
-      const wasComplete = isDayComplete(PLAN_DAYS[dayNum - 1]);
-      state.wingDone[dayNum] = !state.wingDone[dayNum];
-      saveState();
-      if (el) {
-        el.classList.add('animate-pop');
-        setTimeout(() => el.classList.remove('animate-pop'), 300);
-      }
-      if (!wasComplete && isDayComplete(PLAN_DAYS[dayNum - 1])) {
-        launchConfetti();
-        showToast('Dia concluído! Parabéns!');
-      }
-      refreshAll();
     }
 
     function switchTab(tab) {
-      currentTab = tab;
-      ['hoje', 'plano', 'progresso'].forEach(t => {
-        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
-      });
-      document.querySelectorAll('.nav-tab-btn').forEach(btn => {
-        const isActive = btn.dataset.tab === tab;
-        btn.classList.toggle('text-navy', isActive);
-        btn.classList.toggle('font-bold', isActive);
-        btn.classList.toggle('text-slate-400', !isActive);
-        btn.classList.toggle('font-medium', !isActive);
-      });
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      refreshAll();
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      document.getElementById('tab-' + tab).classList.add('active');
+      document.querySelectorAll('nav.bottom-nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      if (tab === 'plan') renderPlan();
+      if (tab === 'progress') renderProgress();
     }
 
-    function refreshAll() {
-      updateHeaderProgress();
-      if (currentTab === 'hoje') renderHoje();
-      if (currentTab === 'plano') renderPlanList();
-      if (currentTab === 'progresso') renderProgress();
-    }
-
-    // Modal customizado
-    let modalCallback = null;
-    function openModal(title, message, onConfirm) {
-      document.getElementById('modal-title').textContent = title;
-      document.getElementById('modal-message').textContent = message;
-      document.getElementById('app-modal').classList.remove('hidden');
-      modalCallback = onConfirm;
-    }
-    document.getElementById('modal-cancel').addEventListener('click', () => {
-      document.getElementById('app-modal').classList.add('hidden');
-      modalCallback = null;
-    });
-    document.getElementById('modal-confirm').addEventListener('click', () => {
-      document.getElementById('app-modal').classList.add('hidden');
-      if (modalCallback) modalCallback();
-      modalCallback = null;
-    });
-
-    // Event Listeners
-    document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+    document.querySelectorAll('nav.bottom-nav button').forEach(btn => {
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
-
-    document.getElementById('btn-header-today').addEventListener('click', () => {
-      activeDay = getTodayDayIndex();
-      selectedMonth = PLAN_DAYS[activeDay - 1].month;
-      switchTab('hoje');
+    document.getElementById('prev-day').addEventListener('click', () => {
+      if (currentIndex > 0) { currentIndex--; renderToday(); }
     });
-
-    document.getElementById('btn-prev-day').addEventListener('click', () => {
-      if (activeDay > 1) { activeDay--; renderHoje(); }
+    document.getElementById('next-day').addEventListener('click', () => {
+      if (currentIndex < RAW_DATA.length - 1) { currentIndex++; renderToday(); }
     });
-    document.getElementById('btn-next-day').addEventListener('click', () => {
-      if (activeDay < PLAN_DAYS.length) { activeDay++; renderHoje(); }
-    });
-
-    document.getElementById('btn-toggle-bible').addEventListener('click', e => toggleBible(activeDay, e.currentTarget));
-    document.getElementById('btn-toggle-wing').addEventListener('click', e => toggleWing(activeDay, e.currentTarget));
-
-    let noteTimeout;
-    document.getElementById('today-note').addEventListener('input', e => {
-      state.notes[activeDay] = e.target.value;
+    document.getElementById('day-note').addEventListener('input', (e) => {
+      const d = RAW_DATA[currentIndex].d;
+      state.notes[d] = e.target.value;
       saveState();
-      const ind = document.getElementById('note-saved-indicator');
-      ind.classList.remove('opacity-0');
-      clearTimeout(noteTimeout);
-      noteTimeout = setTimeout(() => ind.classList.add('opacity-0'), 1500);
     });
+    document.getElementById('filter-month').addEventListener('change', renderPlan);
+    document.getElementById('filter-status').addEventListener('change', renderPlan);
+    document.getElementById('filter-search').addEventListener('input', renderPlan);
 
-    document.getElementById('plan-search').addEventListener('input', e => {
-      searchQuery = e.target.value;
-      renderPlanList();
-    });
-
-    document.querySelectorAll('.status-filter-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        selectedStatus = btn.dataset.status;
-        document.querySelectorAll('.status-filter-btn').forEach(b => {
-          const active = b.dataset.status === selectedStatus;
-          b.className = `status-filter-btn flex-1 py-1.5 rounded-lg text-xs transition ${
-            active ? 'bg-white text-navy font-bold shadow-sm' : 'text-slate-600 font-semibold'
-          }`;
-        });
-        renderPlanList();
-      });
-    });
-
-    // Exportar Backup
-    document.getElementById('btn-export-backup').addEventListener('click', () => {
-      const dataStr = JSON.stringify(state, null, 2);
-      const blob = new Blob([dataStr], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
+    document.getElementById('btn-export').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
-      a.href = url;
-      a.download = 'backup_plano_leitura_2027_ian_melissa.json';
-      document.body.appendChild(a);
+      a.href = URL.createObjectURL(blob);
+      a.download = 'backup_plano_leitura_2027.json';
       a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-      showToast('Backup exportado com sucesso!');
+      showToast('Backup exportado!');
     });
-
-    // Restaurar Backup
-    document.getElementById('input-import-backup').addEventListener('change', e => {
+    document.getElementById('btn-import').addEventListener('click', () => {
+      document.getElementById('file-import').click();
+    });
+    document.getElementById('file-import').addEventListener('change', (e) => {
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = ev => {
+      reader.onload = () => {
         try {
-          const imported = JSON.parse(ev.target.result);
-          if (imported && typeof imported === 'object') {
-            state = {
-              bibleDone: imported.bibleDone || {},
-              wingDone: imported.wingDone || {},
-              notes: imported.notes || {}
-            };
-            saveState();
-            refreshAll();
-            showToast('Backup restaurado!');
-          }
+          state = JSON.parse(reader.result);
+          saveState();
+          renderToday();
+          renderProgress();
+          showToast('Backup restaurado!');
         } catch (err) {
-          showToast('Arquivo de backup inválido.');
+          showToast('Arquivo inválido.');
         }
       };
       reader.readAsText(file);
-      e.target.value = '';
+    });
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      if (confirm('Deseja reiniciar todo o progresso para o padrão inicial?')) {
+        state = defaultState();
+        saveState();
+        renderToday();
+        renderProgress();
+        showToast('Progresso reiniciado.');
+      }
     });
 
-    // Reiniciar Progresso
-    document.getElementById('btn-reset-progress').addEventListener('click', () => {
-      openModal(
-        'Reiniciar progresso?',
-        'Todos os checks e anotações salvos neste dispositivo serão apagados (mantendo apenas o Dia 1 marcado).',
-        () => {
-          state = getDefaultState();
-          saveState();
-          refreshAll();
-          showToast('Progresso reiniciado.');
-        }
-      );
-    });
-
-    // Inicialização
-    renderMonthChips();
-    refreshAll();
+    renderToday();
+    renderProgress();
   </script>
 </body>
 </html>
