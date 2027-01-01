@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Plano de Leitura 2027 — Ian & Melissa</title>
+  <meta name="theme-color" content="#1B365D" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            navy: '#1B365D',
+            slateBlue: '#2C5282',
+            wing: '#0D9488',
+            appBg: '#F8FAFC'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F8FAFC;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Animação suave de marcação */
+    @keyframes popCheck {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.18); }
+      100% { transform: scale(1); }
+    }
+    .animate-pop { animation: popCheck 0.28s ease-out; }
+
+    /* Canvas de confete discreto */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    /* Sombra suave para barra inferior */
+    .bottom-nav-shadow {
+      box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Safe area para celulares com gesture bar */
+    .pb-safe { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  </style>
+</head>
+<body class="bg-appBg text-slate-800 antialiased">
+
+  <!-- Confete discreto ao concluir o dia -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Container Mobile-First -->
+  <div class="min-h-screen max-w-md mx-auto bg-appBg shadow-xl relative flex flex-col">
+
+    <!-- Cabeçalho Superior Fixo -->
+    <header class="sticky top-0 z-30 bg-navy text-white px-4 pt-4 pb-3.5 rounded-b-2xl shadow-md">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-amber-300">Passaporte 2027 • Ian &amp; Melissa</p>
+          <h1 class="text-lg font-extrabold leading-tight">Plano de Leitura 2027</h1>
+        </div>
+        <button id="btn-header-today" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 transition text-xs font-semibold flex items-center gap-1.5">
+          <span>Hoje</span>
+        </button>
+      </div>
+      <!-- Mini barra de progresso geral -->
+      <div class="mt-3">
+        <div class="flex justify-between items-center text-[11px] text-slate-200 mb-1">
+          <span id="header-progress-label">Carregando progresso...</span>
+          <span id="header-progress-pct" class="font-bold text-white">0%</span>
+        </div>
+        <div class="w-full h-2 bg-white/20 rounded-full overflow-hidden">
+          <div id="header-progress-bar" class="h-full bg-gradient-to-r from-amber-300 to-teal-300 rounded-full transition-all duration-500" style="width: 0%;"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="flex-1 px-4 pt-4 pb-28 space-y-4">
+
+      <!-- ==================== ABA 1: HOJE ==================== -->
+      <section id="tab-hoje" class="space-y-4">
+        <!-- Navegação de Dias -->
+        <div class="flex items-center justify-between bg-white rounded-2xl p-2 shadow-sm border border-slate-100">
+          <button id="btn-prev-day" class="p-3 rounded-xl hover:bg-slate-100 active:scale-95 transition text-navy font-bold flex items-center gap-1 text-xs" aria-label="Dia anterior">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+          <div class="text-center">
+            <div id="today-date-label" class="text-sm font-extrabold text-navy">01/01/2027</div>
+            <div id="today-day-badge" class="text-[11px] font-medium text-slate-500">Dia 1 de 334</div>
+          </div>
+          <button id="btn-next-day" class="p-3 rounded-xl hover:bg-slate-100 active:scale-95 transition text-navy font-bold flex items-center gap-1 text-xs" aria-label="Próximo dia">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+
+        <!-- Card de Status do Dia -->
+        <div id="today-celebration" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl px-4 py-3 flex items-center gap-3">
+          <div class="w-9 h-9 rounded-full bg-emerald-500 text-white flex items-center justify-center text-lg shrink-0">★</div>
+          <div>
+            <p class="text-xs font-extrabold text-emerald-800">Missão do dia concluída!</p>
+            <p class="text-[11px] text-emerald-700">Parabéns, Ian &amp; Melissa! Vocês arrasaram hoje.</p>
+          </div>
+        </div>
+
+        <!-- Card Principal: Leitura Bíblica -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-slateBlue uppercase tracking-wide" id="today-bible-part">Histórias Bíblicas de Jesus</span>
+              <h2 class="mt-2 text-base font-extrabold text-navy leading-snug" id="today-bible-title">A História e a Música</h2>
+              <p class="text-xs text-slate-500 mt-1" id="today-bible-page">Página 12</p>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-navy/10 text-navy flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+            </div>
+          </div>
+
+          <button id="btn-toggle-bible" class="w-full py-3.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition active:scale-[0.98] border-2">
+            <span id="btn-toggle-bible-icon"></span>
+            <span id="btn-toggle-bible-text">Marcar Leitura Bíblica</span>
+          </button>
+        </div>
+
+        <!-- Card Secundário: Saga Wingfeather -->
+        <div id="today-wing-card" class="bg-white rounded-2xl p-4 shadow-sm border border-teal-100 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-teal-50 text-wing uppercase tracking-wide" id="today-wing-book">Saga Wingfeather</span>
+              <h2 class="mt-2 text-base font-extrabold text-teal-900 leading-snug" id="today-wing-title">—</h2>
+              <p class="text-xs text-slate-500 mt-1" id="today-wing-sub">Aventura paralela</p>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-wing/10 text-wing flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
+            </div>
+          </div>
+
+          <button id="btn-toggle-wing" class="w-full py-3.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition active:scale-[0.98] border-2">
+            <span id="btn-toggle-wing-icon"></span>
+            <span id="btn-toggle-wing-text">Marcar Saga Wingfeather</span>
+          </button>
+        </div>
+
+        <!-- Aviso quando não há Wingfeather (01/01 a 24/01) -->
+        <div id="today-wing-empty" class="hidden bg-slate-50 border border-dashed border-slate-300 rounded-2xl p-4 text-center">
+          <p class="text-xs font-semibold text-slate-600">A Saga Wingfeather começa em 25/01/2027</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">Aproveite as histórias bíblicas de janeiro!</p>
+        </div>
+
+        <!-- Card de Anotações / Descobertas do Dia -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-2">
+          <label for="today-note" class="flex items-center justify-between text-xs font-bold text-navy">
+            <span>Anotações / Descobertas do Dia</span>
+            <span id="note-saved-indicator" class="text-[10px] font-medium text-emerald-600 opacity-0 transition">Salvo</span>
+          </label>
+          <textarea id="today-note" rows="3" placeholder="Escreva um versículo favorito, frase marcante ou lição de hoje..." class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slateBlue/30 focus:border-slateBlue resize-none"></textarea>
+        </div>
+      </section>
+
+      <!-- ==================== ABA 2: PLANO ==================== -->
+      <section id="tab-plano" class="hidden space-y-3">
+        <!-- Barra de Busca -->
+        <div class="relative">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/></svg>
+          <input id="plan-search" type="search" placeholder="Buscar leitura, livro ou data..." class="w-full pl-10 pr-4 py-2.5 bg-white rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy shadow-sm" />
+        </div>
+
+        <!-- Chips de Filtro de Mês -->
+        <div id="month-chips" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+        <!-- Filtro de Status -->
+        <div class="flex bg-slate-200/70 p-1 rounded-xl gap-1">
+          <button data-status="all" class="status-filter-btn flex-1 py-1.5 rounded-lg text-xs font-bold transition bg-white text-navy shadow-sm">Todos</button>
+          <button data-status="pending" class="status-filter-btn flex-1 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600">Pendentes</button>
+          <button data-status="done" class="status-filter-btn flex-1 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600">Concluídos</button>
+        </div>
+
+        <!-- Resumo da listagem -->
+        <div class="flex items-center justify-between text-[11px] text-slate-500 px-1">
+          <span id="plan-count-label">Exibindo 0 dias</span>
+          <span class="font-medium text-navy">Toque nos quadradinhos para marcar</span>
+        </div>
+
+        <!-- Lista de Cards dos Dias -->
+        <div id="plan-list" class="space-y-2.5"></div>
+      </section>
+
+      <!-- ==================== ABA 3: PROGRESSO ==================== -->
+      <section id="tab-progresso" class="hidden space-y-4">
+        <!-- KPIs Principais -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-100">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase">Total de Leituras</p>
+            <p class="text-2xl font-extrabold text-navy mt-0.5">644</p>
+            <p class="text-[11px] text-slate-400">334 Bíblia + 310 Wing.</p>
+          </div>
+          <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-100">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase">% Geral Unificado</p>
+            <p id="kpi-pct" class="text-2xl font-extrabold text-wing mt-0.5">0%</p>
+            <p id="kpi-done-sub" class="text-[11px] text-slate-400">0 concluídas</p>
+          </div>
+          <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-100">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase">Concluídas</p>
+            <p id="kpi-done" class="text-2xl font-extrabold text-emerald-600 mt-0.5">0</p>
+            <p class="text-[11px] text-slate-400">passos dados</p>
+          </div>
+          <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-100">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase">Pendentes</p>
+            <p id="kpi-pending" class="text-2xl font-extrabold text-amber-600 mt-0.5">644</p>
+            <p class="text-[11px] text-slate-400">para concluir</p>
+          </div>
+        </div>
+
+        <!-- Comparativo Bíblia vs Wingfeather -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3">
+          <h2 class="text-sm font-extrabold text-navy">Comparativo de Trilhas</h2>
+          <div class="space-y-2.5">
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span class="text-navy">Leitura Bíblica</span>
+                <span id="comp-bible-label" class="text-slateBlue">0 / 334 (0%)</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                <div id="comp-bible-bar" class="h-full bg-navy rounded-full transition-all duration-500" style="width: 0%;"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span class="text-wing">Saga Wingfeather</span>
+                <span id="comp-wing-label" class="text-wing">0 / 310 (0%)</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                <div id="comp-wing-bar" class="h-full bg-wing rounded-full transition-all duration-500" style="width: 0%;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 8 Frentes de Leitura -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3">
+          <h2 class="text-sm font-extrabold text-navy">Progresso por Parte / Livro</h2>
+          <div id="progress-books" class="space-y-3"></div>
+        </div>
+
+        <!-- Progresso Mensal -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3">
+          <h2 class="text-sm font-extrabold text-navy">Progresso Mensal (Jan a Nov/2027)</h2>
+          <div id="progress-months" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Backup e Configurações -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3">
+          <h2 class="text-sm font-extrabold text-navy">Backup &amp; Dados</h2>
+          <p class="text-xs text-slate-500">Seus checks e anotações são salvos automaticamente neste celular. Use as opções abaixo para fazer backup ou restaurar.</p>
+          <div class="grid grid-cols-1 gap-2">
+            <button id="btn-export-backup" class="w-full py-2.5 px-4 rounded-xl bg-navy text-white text-xs font-bold hover:bg-slateBlue active:scale-[0.98] transition">Exportar Backup (JSON)</button>
+            <label class="w-full py-2.5 px-4 rounded-xl bg-teal-50 text-wing border border-teal-200 text-xs font-bold text-center cursor-pointer hover:bg-teal-100 active:scale-[0.98] transition">
+              Restaurar Backup (JSON)
+              <input id="input-import-backup" type="file" accept="application/json" class="hidden" />
+            </label>
+            <button id="btn-reset-progress" class="w-full py-2.5 px-4 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold hover:bg-rose-100 active:scale-[0.98] transition">Reiniciar Progresso</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Navegação Inferior Fixa (Bottom Tab Bar) -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white/95 backdrop-blur-md border-t border-slate-200 bottom-nav-shadow z-40 pb-safe">
+      <div class="grid grid-cols-3">
+        <button data-tab="hoje" class="nav-tab-btn py-2.5 flex flex-col items-center justify-center gap-1 text-navy font-bold transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          <span class="text-[11px]">Hoje</span>
+        </button>
+        <button data-tab="plano" class="nav-tab-btn py-2.5 flex flex-col items-center justify-center gap-1 text-slate-400 font-medium transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          <span class="text-[11px]">Plano</span>
+        </button>
+        <button data-tab="progresso" class="nav-tab-btn py-2.5 flex flex-col items-center justify-center gap-1 text-slate-400 font-medium transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          <span class="text-[11px]">Progresso</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Modal Customizado (sem alert/confirm) -->
+  <div id="app-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xs w-full p-5 shadow-2xl space-y-4">
+      <h3 id="modal-title" class="text-base font-extrabold text-navy">Confirmar</h3>
+      <p id="modal-message" class="text-sm text-slate-600"></p>
+      <div class="flex gap-2 justify-end">
+        <button id="modal-cancel" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Cancelar</button>
+        <button id="modal-confirm" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de Notificação -->
+  <div id="app-toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-2 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-300"></div>
+
+  <script>
+    /**
+     * DADOS COMPLETOS DO PLANO DE LEITURA 2027 (01/01/2027 a 30/11/2027)
+     * 334 leituras bíblicas + 310 leituras da Saga Wingfeather = 644 leituras totais
+     */
+    const STORAGE_KEY = 'plano_leitura_2027_ian_melissa_v1';
+
+    const MONTHS = [
+      { id: 1, name: 'Jan', full: 'Janeiro' },
+      { id: 2, name: 'Fev', full: 'Fevereiro' },
+      { id: 3, name: 'Mar', full: 'Março' },
+      { id: 4, name: 'Abr', full: 'Abril' },
+      { id: 5, name: 'Mai', full: 'Maio' },
+      { id: 6, name: 'Jun', full: 'Junho' },
+      { id: 7, name: 'Jul', full: 'Julho' },
+      { id: 8, name: 'Ago', full: 'Agosto' },
+      { id: 9, name: 'Set', full: 'Setembro' },
+      { id: 10, name: 'Out', full: 'Outubro' },
+      { id: 11, name: 'Nov', full: 'Novembro' }
+    ];
+
+    // 1. Histórias Bíblicas de Jesus (44 dias: 01/01 a 13/02)
+    const historiasJesus = [
+      ['A História e a Música', '12'],
+      ['O Princípio: um Lar Perfeito', '18'],
+      ['A Terrível Mentira', '28'],
+      ['Um Novo Começo', '38'],
+      ['Uma Gigantesca Escadaria para o Céu', '48'],
+      ['O Filho das Gargalhadas', '56'],
+      ['O Presente', '62'],
+      ['A Menina que Ninguém Queria', '70'],
+      ['O Príncipe Perdoado', '76'],
+      ['O Deus que Socorre!', '84'],
+      ['Deus Abre um Caminho', '92'],
+      ['Dez Maneiras para Ser Perfeito', '100'],
+      ['O Líder Guerreiro', '108'],
+      ['O Pequeno, Suposto... Verdadeiro Rei', '116'],
+      ['O Jovem Herói e o Terrível Gigante', '122'],
+      ['O Bom Pastor', '130'],
+      ['A Menina Serva e o General Orgulhoso', '136'],
+      ['Operação "Sem mais Lágrimas!"', '144'],
+      ['Daniel e a Preocupação Assustadora', '152'],
+      ['Mensagem de Deus', '160'],
+      ['Preparem-se!', '170'],
+      ['Ele Está Aqui!', '176'],
+      ['A Luz de Todo o Mundo', '184'],
+      ['O Rei dos reis', '192'],
+      ['Céu Aberto', '200'],
+      ['Vamos!', '208'],
+      ['Uma Pequena Menina e uma Pobre Frágil Senhora', '214'],
+      ['Como Orar', '222'],
+      ['O Cantor', '228'],
+      ['O Capitão da Tempestade', '236'],
+      ['Está Cheio!', '244'],
+      ['Caça ao Tesouro!', '250'],
+      ['O Amigo das Criancinhas', '256'],
+      ['O Homem que não Tinha um Amigo (Nenhum)', '264'],
+      ['Saiu Correndo', '272'],
+      ['Lavado com Lágrimas', '280'],
+      ['O Rei que Servia', '286'],
+      ['A Escuridão da Noite no Jardim', '294'],
+      ['O Sol Pára de Brilhar', '302'],
+      ['A Maravilhosa Surpresa de Deus', '310'],
+      ['Indo para Casa', '318'],
+      ['Deus Envia Ajuda', '326'],
+      ['Uma Nova Maneira de Ver', '334'],
+      ['Um Sonho do Céu', '342']
+    ];
+
+    // 2. Descobrindo Jesus nos Salmos (92 dias: 14/02 a 16/05)
+    const salmos = [
+      ['Introdução / Cap. 1: A história de Oliver / Bem-vindo aos Salmos', 'vi/1/11'],
+      ['Salmo 1 – Vivo como uma árvore junto às águas', '12'],
+      ['Salmo 2 – Uma profecia sobre Jesus', '14'],
+      ['Salmo 3 – Os Salmos contam histórias / Yahweh – Uma palavra muito especial', '17–19'],
+      ['Salmos 4 – Deus fala com você pelos Salmos', '20'],
+      ['Salmo 5 – Os Salmos nos ajudam a orar', '22'],
+      ['Salmo 6–13 – Oração para dias difíceis', '25'],
+      ['Salmos 8 – Deus é maior do que nossos problemas', '28'],
+      ['Salmo 14 – Notícia ruim chega rápido', '31'],
+      ['Salmo 15 – Mais notícias ruins', '32'],
+      ['Salmo 16 – O segredo para as boas noites', '34'],
+      ['Salmos 17–21 – As orações e o louvor de Davi', '37'],
+      ['Salmo 22:1–11 – Um olhar adiante... para a cruz', '41'],
+      ['Salmo 22:12–18 – Aconteceu conforme o plano de Deus', '42'],
+      ['Salmo 22:22–31 – Seu nome está escondido no Salmo 22', '44'],
+      ['Salmo 23 – Jesus é o nosso Pastor', '46'],
+      ['Salmos 24–31 – Mais orações e louvor de Davi', '48'],
+      ['Salmo 32 – Como pedir perdão a Deus (Parte 1)', '52'],
+      ['Salmos 33–41 – Aprendendo sobre Deus com Davi', '54'],
+      ['Cap. 2: A história de Oliver – O coração de Oliver é transformado', '59'],
+      ['Salmo 42 – Sedento por Deus', '64'],
+      ['Salmo 43 – Esperança em Deus', '66'],
+      ['Salmos 44–49 – Louvores de ações de graça', '69'],
+      ['Salmo 50 – Seu novo cântico', '72'],
+      ['Salmo 51 – Como pedir perdão a Deus (Parte 2)', '75'],
+      ['Salmo 52 – O que fazer quanto aos seus inimigos', '76'],
+      ['Salmo 53 – Um salmo gêmeo para as nações', '78'],
+      ['Salmos 54–60 – As vitórias do rei Davi', '81'],
+      ['Salmos 61–68 – Corra a fé ora', '85'],
+      ['Salmos 69–71 – O sofrimento do nosso Salvador', '88'],
+      ['Salmo 72 – O Rei perfeito', '93'],
+      ['Cap. 3: A história de Oliver – Oliver lê para o vovô', '95'],
+      ['Salmo 73 – Deus é tudo o que eu preciso', '98'],
+      ['Salmo 74 – Lembre-se', '100'],
+      ['Salmos 75–77 – O Rei de todos os reis', '102'],
+      ['Salmo 78 – Conte Suas maravilhas', '105'],
+      ['Salmos 79–83 – Nossa tribulação e a ajuda de Deus', '106'],
+      ['Salmos 84–88 – Orações para tempos difíceis', '110'],
+      ['Salmo 89 – Um reino que dura para sempre', '112'],
+      ['Cap. 4: A história de Oliver – Deus é a força do coração do vovô', '114'],
+      ['Salmo 90 – A verdadeira história de Deus', '118'],
+      ['Salmo 91 – Meu lugar seguro', '121'],
+      ['Salmo 92 – Adoração através dos Salmos', '122'],
+      ['Salmos 93–99 – O Senhor é o nosso Rei!', '124'],
+      ['Salmo 100 – Louve ao Senhor em todo lugar', '129'],
+      ['Salmo 101 – A promessa de Davi', '131'],
+      ['Salmo 102 – Dias difíceis', '132'],
+      ['Salmo 103 – Somos abençoados por causa de Jesus', '135'],
+      ['Salmos 104–106 – Aleluia!', '136'],
+      ['Cap. 5: A história de Oliver – Deus é o refúgio e força de Oliver', '138'],
+      ['Salmo 107 – Diga a todos que venham', '143'],
+      ['Salmo 108 – O panorama geral', '144'],
+      ['Salmo 109 – Deus está pronto para ajudar', '147'],
+      ['Salmo 110 – O anúncio de Deus', '148'],
+      ['Salmos 111–117 – Uma montanha de aleluias', '150'],
+      ['Salmo 118 – Dê graças', '153'],
+      ['Salmo 119 – Você conhece o ABC?', '156'],
+      ['Salmos 120–126 – Um cântico para cada passo', '158'],
+      ['Salmo 127 – Precisamos da ajuda de Deus', '163'],
+      ['Salmos 128–134 – Os últimos sete passos', '164'],
+      ['Salmos 135–137 – Lembre-se e espere no Senhor', '168'],
+      ['Salmos 138–144 – Os últimos salmos do rei Davi', '171'],
+      ['Salmo 145 – De geração a geração', '175'],
+      ['Salmos 146–149 – Temos mais razões para louvar', '176'],
+      ['Salmo 150 – Hora de festejar!', '178'],
+      ['A história de Oliver – Um presente para os outros', '180'],
+      ...Array.from({ length: 25 }, (_, i) => [`Apêndice: Estudo ${i + 1}`, '182–208']),
+      ['Agradecimentos', '208']
+    ];
+
+    // 3. Provérbios (31 dias: 17/05 a 16/06)
+    const proverbios = Array.from({ length: 31 }, (_, i) => [`Provérbios ${i + 1}`, '']);
+
+    // 4. Novo Testamento (167 dias: 17/06 a 30/11)
+    const novoTestamento = [
+      ...Array.from({ length: 24 }, (_, i) => `Mateus ${i + 1}`),
+      'Mateus 25–26', 'Mateus 27–28',
+      'Marcos 1–2', 'Marcos 3–4', 'Marcos 5–7', 'Marcos 8–10', 'Marcos 11–12', 'Marcos 13–14', 'Marcos 15–16',
+      ...Array.from({ length: 24 }, (_, i) => `Lucas ${i + 1}`),
+      'João 1–3', 'João 4–5', 'João 6–8', 'João 9–11', 'João 12–13', 'João 14–15', 'João 16–17', 'João 18–19', 'João 20–21',
+      'Atos 1–2', 'Atos 3–4', 'Atos 5–6', 'Atos 7–8', 'Atos 9–10', 'Atos 11–12', 'Atos 13–14', 'Atos 15–16', 'Atos 17–18', 'Atos 19–20', 'Atos 21–22', 'Atos 23–24', 'Atos 25–26', 'Atos 27–28',
+      'Romanos 1–2', 'Romanos 3–4', 'Romanos 5–6', 'Romanos 7', 'Romanos 8', 'Romanos 9', 'Romanos 10', 'Romanos 11', 'Romanos 12', 'Romanos 13', 'Romanos 14', 'Romanos 15–16',
+      '1 Coríntios 1–2', '1 Coríntios 3–4', '1 Coríntios 5–6', '1 Coríntios 7–8', '1 Coríntios 9–10', '1 Coríntios 11–12', '1 Coríntios 13–14', '1 Coríntios 15–16',
+      '2 Coríntios 1–2', '2 Coríntios 3–4', '2 Coríntios 5–6', '2 Coríntios 7–8', '2 Coríntios 9–10', '2 Coríntios 11–13',
+      'Gálatas 1–2', 'Gálatas 3–4', 'Gálatas 5–6',
+      'Efésios 1–2', 'Efésios 3–4', 'Efésios 5–6',
+      'Filipenses 1', 'Filipenses 2', 'Filipenses 3', 'Filipenses 4',
+      'Colossenses 1', 'Colossenses 2', 'Colossenses 3', 'Colossenses 4',
+      '1 Tessalonicenses 1', '1 Tessalonicenses 2', '1 Tessalonicenses 3–4', '1 Tessalonicenses 5; 2 Tessalonicenses 1', '2 Tessalonicenses 2–3',
+      '1 Timóteo 1–2', '1 Timóteo 3–4', '1 Timóteo 5–6',
+      '2 Timóteo 1–2', '2 Timóteo 3–4',
+      'Tito 1–3', 'Filemom 1; Hebreus 1', 'Hebreus 2–3', 'Hebreus 4–5', 'Hebreus 6–7', 'Hebreus 8–9', 'Hebreus 10–11', 'Hebreus 12–13',
+      'Tiago 1', 'Tiago 2', 'Tiago 3', 'Tiago 4', 'Tiago 5',
+      '1 Pedro 1', '1 Pedro 2', '1 Pedro 3', '1 Pedro 4', '1 Pedro 5',
+      '2 Pedro 1', '2 Pedro 2', '2 Pedro 3',
+      '1 João 1–2', '1 João 3–5', '2 João 1; 3 João 1; Judas 1',
+      'Apocalipse 1–2', 'Apocalipse 3–4', 'Apocalipse 5–6', 'Apocalipse 7–8', 'Apocalipse 9–10', 'Apocalipse 11–12', 'Apocalipse 13–14', 'Apocalipse 15–16', 'Apocalipse 17–18',
+      'Apocalipse 19', 'Apocalipse 20', 'Apocalipse 21', 'Apocalipse 22'
+    ].map(t => [t, '']);
+
+    // Construção das 334 entradas diárias
+    const bibleEntries = [
+      ...historiasJesus.map(([t, p]) => ({ part: 'Histórias Bíblicas de Jesus', title: t, page: p })),
+      ...salmos.map(([t, p]) => ({ part: 'Descobrindo Jesus nos Salmos', title: t, page: p })),
+      ...proverbios.map(([t, p]) => ({ part: 'Provérbios', title: t, page: p })),
+      ...novoTestamento.map(([t, p]) => ({ part: 'Novo Testamento', title: t, page: p }))
+    ];
+
+    function getWingfeatherForDay(dayNum) {
+      if (dayNum < 25) return null;
+      const wIdx = dayNum - 24; // 1..310
+      if (wIdx <= 78) {
+        return { book: 'Livro 1: À Beira do Mar de Escuridão', text: `Livro 1: À Beira do Mar de Escuridão (~4 págs.) - Dia ${wIdx}/78`, short: `~4 págs. • Dia ${wIdx}/78` };
+      } else if (wIdx <= 156) {
+        const d = wIdx - 78;
+        return { book: 'Livro 2: Norte! Ou Seja Comido', text: `Livro 2: Norte! Ou Seja Comido (~5 págs.) - Dia ${d}/78`, short: `~5 págs. • Dia ${d}/78` };
+      } else if (wIdx <= 233) {
+        const d = wIdx - 156;
+        return { book: 'Livro 3: O Monstro nos Vales', text: `Livro 3: O Monstro nos Vales (~6 págs.) - Dia ${d}/77`, short: `~6 págs. • Dia ${d}/77` };
+      } else {
+        const d = wIdx - 233;
+        return { book: 'Livro 4: O Guardião e o Corvo', text: `Livro 4: O Guardião e o Corvo (~7 págs.) - Dia ${d}/77`, short: `~7 págs. • Dia ${d}/77` };
+      }
+    }
+
+    const PLAN_DAYS = [];
+    const startDate = new Date(2027, 0, 1);
+    for (let i = 0; i < bibleEntries.length; i++) {
+      const d = new Date(startDate);
+      d.setDate(startDate.getDate() + i);
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const yyyy = d.getFullYear();
+      const dayNum = i + 1;
+      PLAN_DAYS.push({
+        day: dayNum,
+        dateStr: `${dd}/${mm}/${yyyy}`,
+        shortDate: `${dd}/${mm}`,
+        month: d.getMonth() + 1,
+        part: bibleEntries[i].part,
+        bible: bibleEntries[i].title,
+        page: bibleEntries[i].page,
+        wing: getWingfeatherForDay(dayNum)
+      });
+    }
+
+    // Estado persistido
+    function getDefaultState() {
+      return {
+        bibleDone: { 1: true }, // Dia 1 já vem marcado como concluído
+        wingDone: {},
+        notes: {}
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        return {
+          bibleDone: parsed.bibleDone || { 1: true },
+          wingDone: parsed.wingDone || {},
+          notes: parsed.notes || {}
+        };
+      } catch (e) {
+        return getDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    let state = loadState();
+    let currentTab = 'hoje';
+    let selectedMonth = 1;
+    let selectedStatus = 'all';
+    let searchQuery = '';
+
+    // Determinar o dia inicial ("Hoje" dentro do intervalo 2027, senão Dia 1)
+    function getTodayDayIndex() {
+      const now = new Date();
+      const start = new Date(2027, 0, 1);
+      const diff = Math.floor((now - start) / (1000 * 60 * 60 * 24)) + 1;
+      if (diff >= 1 && diff <= PLAN_DAYS.length) return diff;
+      return 1;
+    }
+
+    let activeDay = getTodayDayIndex();
+
+    // Toast helper
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('app-toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('opacity-0'), 2200);
+    }
+
+    // Confete discreto em Canvas
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#1B365D', '#0D9488', '#F59E0B', '#38BDF8', '#10B981'];
+      const particles = Array.from({ length: 38 }, () => ({
+        x: canvas.width * (0.2 + Math.random() * 0.6),
+        y: canvas.height * 0.35,
+        vx: (Math.random() - 0.5) * 6,
+        vy: -(Math.random() * 6 + 3),
+        size: Math.random() * 6 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        life: 60 + Math.random() * 30
+      }));
+      let frame = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = false;
+        for (const p of particles) {
+          if (p.life <= 0) continue;
+          alive = true;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.18;
+          p.life--;
+          ctx.globalAlpha = Math.max(0, p.life / 80);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x, p.y, p.size, p.size);
+        }
+        frame++;
+        if (alive && frame < 110) requestAnimationFrame(draw);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      requestAnimationFrame(draw);
+    }
+
+    function isDayComplete(item) {
+      const b = !!state.bibleDone[item.day];
+      const w = item.wing ? !!state.wingDone[item.day] : true;
+      return b && w;
+    }
+
+    function updateHeaderProgress() {
+      const bibleCount = PLAN_DAYS.filter(d => state.bibleDone[d.day]).length;
+      const wingCount = PLAN_DAYS.filter(d => d.wing && state.wingDone[d.day]).length;
+      const totalDone = bibleCount + wingCount;
+      const pct = Math.round((totalDone / 644) * 100);
+      document.getElementById('header-progress-label').textContent = `${totalDone} de 644 leituras concluídas`;
+      document.getElementById('header-progress-pct').textContent = `${pct}%`;
+      document.getElementById('header-progress-bar').style.width = `${pct}%`;
+    }
+
+    // ==================== RENDER: ABA HOJE ====================
+    function renderHoje() {
+      const item = PLAN_DAYS[activeDay - 1];
+      document.getElementById('today-date-label').textContent = item.dateStr;
+      document.getElementById('today-day-badge').textContent = `Dia ${item.day} de 334`;
+      document.getElementById('today-bible-part').textContent = item.part;
+      document.getElementById('today-bible-title').textContent = item.bible;
+      document.getElementById('today-bible-page').textContent = item.page ? `Página ${item.page}` : 'Sem página específica';
+
+      // Botão Leitura Bíblica
+      const bDone = !!state.bibleDone[item.day];
+      const bBtn = document.getElementById('btn-toggle-bible');
+      const bIcon = document.getElementById('btn-toggle-bible-icon');
+      const bText = document.getElementById('btn-toggle-bible-text');
+      if (bDone) {
+        bBtn.className = 'w-full py-3.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition active:scale-[0.98] border-2 bg-navy text-white border-navy';
+        bIcon.innerHTML = '✓';
+        bText.textContent = 'Leitura Bíblica Concluída';
+      } else {
+        bBtn.className = 'w-full py-3.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition active:scale-[0.98] border-2 bg-blue-50 text-navy border-navy/20 hover:bg-blue-100';
+        bIcon.innerHTML = '☐';
+        bText.textContent = 'Marcar Leitura Bíblica';
+      }
+
+      // Saga Wingfeather
+      const wCard = document.getElementById('today-wing-card');
+      const wEmpty = document.getElementById('today-wing-empty');
+      if (item.wing) {
+        wCard.classList.remove('hidden');
+        wEmpty.classList.add('hidden');
+        document.getElementById('today-wing-book').textContent = item.wing.book;
+        document.getElementById('today-wing-title').textContent = item.wing.short;
+        document.getElementById('today-wing-sub').textContent = 'Saga Wingfeather';
+        const wDone = !!state.wingDone[item.day];
+        const wBtn = document.getElementById('btn-toggle-wing');
+        const wIcon = document.getElementById('btn-toggle-wing-icon');
+        const wText = document.getElementById('btn-toggle-wing-text');
+        if (wDone) {
+          wBtn.className = 'w-full py-3.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition active:scale-[0.98] border-2 bg-wing text-white border-wing';
+          wIcon.innerHTML = '✓';
+          wText.textContent = 'Wingfeather Concluído';
+        } else {
+          wBtn.className = 'w-full py-3.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition active:scale-[0.98] border-2 bg-teal-50 text-wing border-wing/25 hover:bg-teal-100';
+          wIcon.innerHTML = '☐';
+          wText.textContent = 'Marcar Saga Wingfeather';
+        }
+      } else {
+        wCard.classList.add('hidden');
+        wEmpty.classList.remove('hidden');
+      }
+
+      // Celebração do dia
+      const cel = document.getElementById('today-celebration');
+      if (isDayComplete(item)) cel.classList.remove('hidden');
+      else cel.classList.add('hidden');
+
+      // Anotações
+      const noteEl = document.getElementById('today-note');
+      noteEl.value = state.notes[item.day] || '';
+      document.getElementById('btn-prev-day').disabled = activeDay <= 1;
+      document.getElementById('btn-next-day').disabled = activeDay >= PLAN_DAYS.length;
+    }
+
+    // ==================== RENDER: ABA PLANO ====================
+    function renderMonthChips() {
+      const container = document.getElementById('month-chips');
+      container.innerHTML = MONTHS.map(m => {
+        const active = m.id === selectedMonth;
+        return `<button data-month="${m.id}" class="month-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition ${
+          active ? 'bg-navy text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+        }">${m.name}</button>`;
+      }).join('');
+      container.querySelectorAll('.month-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedMonth = Number(btn.dataset.month);
+          renderMonthChips();
+          renderPlanList();
+        });
+      });
+    }
+
+    function renderPlanList() {
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = PLAN_DAYS.filter(item => {
+        if (!q && item.month !== selectedMonth) return false;
+        if (q) {
+          const hay = `${item.dateStr} dia ${item.day} ${item.part} ${item.bible} ${item.wing ? item.wing.text : ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        const done = isDayComplete(item);
+        if (selectedStatus === 'pending' && done) return false;
+        if (selectedStatus === 'done' && !done) return false;
+        return true;
+      });
+
+      document.getElementById('plan-count-label').textContent = `Exibindo ${filtered.length} ${filtered.length === 1 ? 'dia' : 'dias'}`;
+      const listEl = document.getElementById('plan-list');
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-sm text-slate-400 border border-slate-100">Nenhuma leitura encontrada para esse filtro.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(item => {
+        const bDone = !!state.bibleDone[item.day];
+        const wDone = item.wing ? !!state.wingDone[item.day] : false;
+        const allDone = isDayComplete(item);
+        return `
+          <div class="bg-white rounded-2xl p-3.5 shadow-sm border transition ${allDone ? 'border-emerald-200 bg-emerald-50/30' : 'border-slate-100'} space-y-2.5">
+            <div class="flex items-start gap-3">
+              <button data-bible-day="${item.day}" class="toggle-bible-list w-7 h-7 mt-0.5 rounded-lg border-2 flex items-center justify-center shrink-0 transition active:scale-90 ${
+                bDone ? 'bg-navy border-navy text-white' : 'border-navy/40 bg-white text-transparent'
+              }" aria-label="Marcar leitura bíblica dia ${item.day}">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              </button>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-bold text-slateBlue">${item.shortDate} • Dia ${item.day}</span>
+                  ${item.page ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">pág. ${item.page}</span>` : ''}
+                </div>
+                <p class="text-[10px] font-semibold uppercase tracking-wide text-slate-400 mt-0.5">${item.part}</p>
+                <p class="text-sm font-bold leading-snug ${bDone ? 'text-slate-400 line-through' : 'text-navy'}">${item.bible}</p>
+              </div>
+            </div>
+            ${item.wing ? `
+              <div class="pt-2 border-t border-slate-100 flex items-center gap-3">
+                <button data-wing-day="${item.day}" class="toggle-wing-list w-7 h-7 rounded-lg border-2 flex items-center justify-center shrink-0 transition active:scale-90 ${
+                  wDone ? 'bg-wing border-wing text-white' : 'border-wing/40 bg-white text-transparent'
+                }" aria-label="Marcar Wingfeather dia ${item.day}">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                </button>
+                <div class="flex-1 min-w-0">
+                  <p class="text-xs font-semibold leading-snug ${wDone ? 'text-slate-400 line-through' : 'text-wing'}">${item.wing.book}</p>
+                  <p class="text-[11px] text-slate-500">${item.wing.short}</p>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('.toggle-bible-list').forEach(btn => {
+        btn.addEventListener('click', () => toggleBible(Number(btn.dataset.bibleDay), btn));
+      });
+      listEl.querySelectorAll('.toggle-wing-list').forEach(btn => {
+        btn.addEventListener('click', () => toggleWing(Number(btn.dataset.wingDay), btn));
+      });
+    }
+
+    // ==================== RENDER: ABA PROGRESSO ====================
+    function renderProgress() {
+      const bibleDone = PLAN_DAYS.filter(d => state.bibleDone[d.day]).length;
+      const wingDone = PLAN_DAYS.filter(d => d.wing && state.wingDone[d.day]).length;
+      const totalDone = bibleDone + wingDone;
+      const totalPending = 644 - totalDone;
+      const totalPct = Math.round((totalDone / 644) * 100);
+      const biblePct = Math.round((bibleDone / 334) * 100);
+      const wingPct = Math.round((wingDone / 310) * 100);
+
+      document.getElementById('kpi-pct').textContent = `${totalPct}%`;
+      document.getElementById('kpi-done-sub').textContent = `${totalDone} concluídas`;
+      document.getElementById('kpi-done').textContent = totalDone;
+      document.getElementById('kpi-pending').textContent = totalPending;
+
+      document.getElementById('comp-bible-label').textContent = `${bibleDone} / 334 (${biblePct}%)`;
+      document.getElementById('comp-bible-bar').style.width = `${biblePct}%`;
+      document.getElementById('comp-wing-label').textContent = `${wingDone} / 310 (${wingPct}%)`;
+      document.getElementById('comp-wing-bar').style.width = `${wingPct}%`;
+
+      // 8 frentes
+      const bookGroups = [
+        { label: 'Histórias Bíblicas de Jesus', color: 'bg-navy', items: PLAN_DAYS.filter(d => d.part === 'Histórias Bíblicas de Jesus'), type: 'bible' },
+        { label: 'Descobrindo Jesus nos Salmos', color: 'bg-slateBlue', items: PLAN_DAYS.filter(d => d.part === 'Descobrindo Jesus nos Salmos'), type: 'bible' },
+        { label: 'Provérbios', color: 'bg-navy', items: PLAN_DAYS.filter(d => d.part === 'Provérbios'), type: 'bible' },
+        { label: 'Novo Testamento', color: 'bg-slateBlue', items: PLAN_DAYS.filter(d => d.part === 'Novo Testamento'), type: 'bible' },
+        { label: 'Livro 1: À Beira do Mar de Escuridão', color: 'bg-wing', items: PLAN_DAYS.filter(d => d.wing && d.wing.book.startsWith('Livro 1')), type: 'wing' },
+        { label: 'Livro 2: Norte! Ou Seja Comido', color: 'bg-wing', items: PLAN_DAYS.filter(d => d.wing && d.wing.book.startsWith('Livro 2')), type: 'wing' },
+        { label: 'Livro 3: O Monstro nos Vales', color: 'bg-wing', items: PLAN_DAYS.filter(d => d.wing && d.wing.book.startsWith('Livro 3')), type: 'wing' },
+        { label: 'Livro 4: O Guardião e o Corvo', color: 'bg-wing', items: PLAN_DAYS.filter(d => d.wing && d.wing.book.startsWith('Livro 4')), type: 'wing' }
+      ];
+
+      document.getElementById('progress-books').innerHTML = bookGroups.map(g => {
+        const done = g.items.filter(d => g.type === 'bible' ? state.bibleDone[d.day] : state.wingDone[d.day]).length;
+        const total = g.items.length;
+        const pct = total ? Math.round((done / total) * 100) : 0;
+        return `
+          <div>
+            <div class="flex justify-between text-xs mb-1 gap-2">
+              <span class="font-semibold text-slate-700 truncate">${g.label}</span>
+              <span class="font-bold text-slate-600 shrink-0">${done}/${total} (${pct}%)</span>
+            </div>
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full ${g.color} rounded-full transition-all duration-500" style="width:${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Mensal
+      document.getElementById('progress-months').innerHTML = MONTHS.map(m => {
+        const mDays = PLAN_DAYS.filter(d => d.month === m.id);
+        const mTotal = mDays.reduce((acc, d) => acc + 1 + (d.wing ? 1 : 0), 0);
+        const mDone = mDays.reduce((acc, d) => acc + (state.bibleDone[d.day] ? 1 : 0) + (d.wing && state.wingDone[d.day] ? 1 : 0), 0);
+        const pct = mTotal ? Math.round((mDone / mTotal) * 100) : 0;
+        return `
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 text-xs font-bold text-navy">${m.name}</span>
+            <div class="flex-1 h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-navy to-wing rounded-full transition-all duration-500" style="width:${pct}%"></div>
+            </div>
+            <span class="w-16 text-right text-[11px] font-semibold text-slate-600">${mDone}/${mTotal}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== AÇÕES ====================
+    function toggleBible(dayNum, el) {
+      const wasComplete = isDayComplete(PLAN_DAYS[dayNum - 1]);
+      state.bibleDone[dayNum] = !state.bibleDone[dayNum];
+      saveState();
+      if (el) {
+        el.classList.add('animate-pop');
+        setTimeout(() => el.classList.remove('animate-pop'), 300);
+      }
+      if (!wasComplete && isDayComplete(PLAN_DAYS[dayNum - 1])) {
+        launchConfetti();
+        showToast('Dia concluído! Parabéns!');
+      }
+      refreshAll();
+    }
+
+    function toggleWing(dayNum, el) {
+      const wasComplete = isDayComplete(PLAN_DAYS[dayNum - 1]);
+      state.wingDone[dayNum] = !state.wingDone[dayNum];
+      saveState();
+      if (el) {
+        el.classList.add('animate-pop');
+        setTimeout(() => el.classList.remove('animate-pop'), 300);
+      }
+      if (!wasComplete && isDayComplete(PLAN_DAYS[dayNum - 1])) {
+        launchConfetti();
+        showToast('Dia concluído! Parabéns!');
+      }
+      refreshAll();
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      ['hoje', 'plano', 'progresso'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tab;
+        btn.classList.toggle('text-navy', isActive);
+        btn.classList.toggle('font-bold', isActive);
+        btn.classList.toggle('text-slate-400', !isActive);
+        btn.classList.toggle('font-medium', !isActive);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      refreshAll();
+    }
+
+    function refreshAll() {
+      updateHeaderProgress();
+      if (currentTab === 'hoje') renderHoje();
+      if (currentTab === 'plano') renderPlanList();
+      if (currentTab === 'progresso') renderProgress();
+    }
+
+    // Modal customizado
+    let modalCallback = null;
+    function openModal(title, message, onConfirm) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-message').textContent = message;
+      document.getElementById('app-modal').classList.remove('hidden');
+      modalCallback = onConfirm;
+    }
+    document.getElementById('modal-cancel').addEventListener('click', () => {
+      document.getElementById('app-modal').classList.add('hidden');
+      modalCallback = null;
+    });
+    document.getElementById('modal-confirm').addEventListener('click', () => {
+      document.getElementById('app-modal').classList.add('hidden');
+      if (modalCallback) modalCallback();
+      modalCallback = null;
+    });
+
+    // Event Listeners
+    document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById('btn-header-today').addEventListener('click', () => {
+      activeDay = getTodayDayIndex();
+      selectedMonth = PLAN_DAYS[activeDay - 1].month;
+      switchTab('hoje');
+    });
+
+    document.getElementById('btn-prev-day').addEventListener('click', () => {
+      if (activeDay > 1) { activeDay--; renderHoje(); }
+    });
+    document.getElementById('btn-next-day').addEventListener('click', () => {
+      if (activeDay < PLAN_DAYS.length) { activeDay++; renderHoje(); }
+    });
+
+    document.getElementById('btn-toggle-bible').addEventListener('click', e => toggleBible(activeDay, e.currentTarget));
+    document.getElementById('btn-toggle-wing').addEventListener('click', e => toggleWing(activeDay, e.currentTarget));
+
+    let noteTimeout;
+    document.getElementById('today-note').addEventListener('input', e => {
+      state.notes[activeDay] = e.target.value;
+      saveState();
+      const ind = document.getElementById('note-saved-indicator');
+      ind.classList.remove('opacity-0');
+      clearTimeout(noteTimeout);
+      noteTimeout = setTimeout(() => ind.classList.add('opacity-0'), 1500);
+    });
+
+    document.getElementById('plan-search').addEventListener('input', e => {
+      searchQuery = e.target.value;
+      renderPlanList();
+    });
+
+    document.querySelectorAll('.status-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedStatus = btn.dataset.status;
+        document.querySelectorAll('.status-filter-btn').forEach(b => {
+          const active = b.dataset.status === selectedStatus;
+          b.className = `status-filter-btn flex-1 py-1.5 rounded-lg text-xs transition ${
+            active ? 'bg-white text-navy font-bold shadow-sm' : 'text-slate-600 font-semibold'
+          }`;
+        });
+        renderPlanList();
+      });
+    });
+
+    // Exportar Backup
+    document.getElementById('btn-export-backup').addEventListener('click', () => {
+      const dataStr = JSON.stringify(state, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'backup_plano_leitura_2027_ian_melissa.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Backup exportado com sucesso!');
+    });
+
+    // Restaurar Backup
+    document.getElementById('input-import-backup').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const imported = JSON.parse(ev.target.result);
+          if (imported && typeof imported === 'object') {
+            state = {
+              bibleDone: imported.bibleDone || {},
+              wingDone: imported.wingDone || {},
+              notes: imported.notes || {}
+            };
+            saveState();
+            refreshAll();
+            showToast('Backup restaurado!');
+          }
+        } catch (err) {
+          showToast('Arquivo de backup inválido.');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    // Reiniciar Progresso
+    document.getElementById('btn-reset-progress').addEventListener('click', () => {
+      openModal(
+        'Reiniciar progresso?',
+        'Todos os checks e anotações salvos neste dispositivo serão apagados (mantendo apenas o Dia 1 marcado).',
+        () => {
+          state = getDefaultState();
+          saveState();
+          refreshAll();
+          showToast('Progresso reiniciado.');
+        }
+      );
+    });
+
+    // Inicialização
+    renderMonthChips();
+    refreshAll();
+  </script>
+</body>
+</html>
